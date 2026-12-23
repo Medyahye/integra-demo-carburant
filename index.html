@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gestion de station-service (démo) – Integra Solutions</title>
+<meta name="description" content="Démonstration (données fictives) : stocks par cuve, ventes par pompe, caisse et documents pour une station-service de Nouakchott, par Integra Solutions.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+h3{font-size:.95rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;font-size:.72rem;padding:0 7px;line-height:18px}
+.side-foot{margin-top:auto;padding:0 12px 4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);background:#fff}
+.main{padding:28px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.topbar h1{flex:1;min-width:0;overflow-wrap:anywhere}
+.demo-banner{border:1px solid #ecd3a8;background:#fdf6e8;color:#6e4300;border-radius:10px;padding:8px 14px;font-size:.86rem;margin-bottom:16px;font-weight:500}
+.notice{border:1px solid var(--accent-m);background:var(--accent-l);color:var(--accent-d);border-radius:10px;padding:8px 14px;font-size:.84rem;margin-bottom:14px;overflow-wrap:anywhere}
+.notice.warn{border-color:#ecd3a8;background:#fdf6e8;color:#6e4300}
+.notice.bad{border-color:#f0b9b4;background:#fdecea;color:#7a1710}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+.card+.card{margin-top:16px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));margin-bottom:16px}
+.kpi{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.kpi .l{color:var(--muted);font-size:.82rem}
+.kpi .v{font-size:1.4rem;margin-top:2px;line-height:1.2;overflow-wrap:anywhere}
+.kpi .s{color:var(--muted);font-size:.78rem;margin-top:2px;overflow-wrap:anywhere}
+.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.84rem;border-radius:16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.78rem;white-space:nowrap;color:var(--ink);background:#fff}
+.badge.bad:before,.badge.warn:before,.badge.ok:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.badge.bad:before{background:var(--bad)}.badge.warn:before{background:#d96b00}.badge.ok:before{background:var(--ok)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+.filters .field{min-width:150px}
+.bad{color:var(--bad)!important}.warn{color:var(--warn)}.okc{color:var(--ok)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.seg a{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.seg a:hover{background:var(--hover)}
+.seg a.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}.small{font-size:.84rem}.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:22px 16px}
+.tw{overflow-x:auto;max-width:100%}
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.78rem;font-weight:500;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt th.r,.rt td.r{text-align:right}
+.rt tfoot td{font-weight:500;border-top:2px solid var(--line2);border-bottom:0}
+.rt tr.sub td{background:var(--hover);font-weight:500}
+.bar-bg{height:10px;background:var(--hover);border-radius:99px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.bar-fg{height:100%;background:var(--accent)}
+.bar-fg.warn{background:#d96b00}.bar-fg.bad{background:var(--bad)}
+.bar-mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.cuve{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cuve+.cuve{margin-top:10px}
+.cuve .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.86rem}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m)}.chart .bar.today{fill:var(--accent)}
+.chart text{font-size:10px;fill:#646a73}
+.alist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.alist li{display:flex;gap:8px;align-items:flex-start;font-size:.88rem}
+.alist a{color:inherit}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none;background:#d96b00}
+.dot.bad{background:var(--bad)}
+.bottom-nav{display:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:22px}
+.modal h2{font-size:1.15rem;font-weight:400;margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fgrid .full{grid-column:1/-1}
+.ferr{color:var(--bad);font-size:.88rem;margin-top:10px;min-height:1.2em}
+.finfo{background:var(--hover);border-radius:8px;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.finfo:empty{display:none}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#263238;color:#fff;border-radius:8px;padding:8px 16px;font-size:.88rem;z-index:80;max-width:90vw}
+.sheet{background:#fff;border:1px solid var(--line2);border-radius:6px;padding:28px 30px;max-width:794px;margin:0 auto;font-size:13px;line-height:1.4;color:#000}
+.sheet h2{font-size:18px;font-weight:700;margin:0 0 4px}
+.sheet h3{font-size:13px;font-weight:700;margin:14px 0 4px}
+.sheet .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+.sheet .fict{border:1px solid #000;padding:2px 8px;font-size:11px;font-weight:700;align-self:flex-start;white-space:nowrap}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th,.sheet td{border:1px solid #777;padding:3px 6px;font-size:12px;text-align:left}
+.sheet th{background:#eee}
+.sheet td.r,.sheet th.r{text-align:right}
+.sheet tr.tot td{font-weight:700;background:#eee}
+.sheet .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;margin:6px 0}
+.sheet .kv span{color:#444}
+.sheet .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.sheet .sig div{border-top:1px solid #000;padding-top:4px;font-size:11px;min-height:56px}
+.sheet .ft{font-size:10.5px;border-top:1px solid #777;margin-top:16px;padding-top:6px;color:#333}
+.sheet .scroll{overflow-x:auto}
+#printRoot{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{border:0;border-radius:0;padding:0;max-width:none;margin:0;font-size:10pt}
+  #printRoot .sheet h2{font-size:15pt}
+  #printRoot .sheet th,#printRoot .sheet td{font-size:9pt;padding:3pt 4pt}
+  #printRoot .sheet tr,#printRoot .sheet .sig{break-inside:avoid}
+  #printRoot .sheet th,#printRoot .sheet tr.tot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:1100px){.two,.eq{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app{display:block}
+  .side{display:none}
+  .main{padding:16px 16px 92px}
+  h1{font-size:1.25rem}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:4px 0 6px}
+  .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.66rem;color:var(--muted);text-decoration:none;padding:4px 0;min-width:0;position:relative}
+  .bottom-nav a.active{color:var(--accent-d);font-weight:500}
+  .bottom-nav .cnt{position:absolute;top:0;right:22%;background:var(--bad);color:#fff;border-radius:8px;font-size:.62rem;padding:0 5px;line-height:15px}
+  .card{padding:14px}
+  .sheet{padding:14px}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+  .filters .field{flex:1 1 140px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="logo"><div class="logo-mark"><svg class="ico" viewBox="0 0 24 24"><path id="logoP" d=""/></svg></div><div><span id="stName">Station</span><small>Gestion de station-service</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <span class="demo-badge">Démo — données fictives</span>
+      <button class="btn sm" data-act="reset" type="button">Réinitialiser les données de démo</button>
+      <span class="muted small">Démo Integra Solutions</span>
+    </div>
+  </aside>
+  <main class="main"><div class="wrap" id="view"></div></main>
+</div>
+<nav class="bottom-nav" id="bnav"></nav>
+<div id="modalRoot"></div>
+<div id="printRoot"></div>
+<script>
+'use strict';
+const KEY='integra.carburant.demo.v1';
+const POSTES=['Matin','Soir','Nuit'];
+const POSTE_H={Matin:'06 h – 14 h',Soir:'14 h – 22 h',Nuit:'22 h – 06 h'};
+const PROD={GO:'Gasoil',SP:'Essence super',PL:'Pétrole lampant'};
+const MODES=['Espèces','Virement','Paiement mobile','Chèque'];
+const ICONS={
+ dash:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+ stock:'M12 2C8.5 2 6 3.2 6 5v14c0 1.800 2.500 3 6 3s6-1.200 6-3V5c0-1.800-2.500-3-6-3zm0 2c2.200 0 3.600.5 3.900 1-.3.5-1.700 1-3.900 1S8.400 5.500 8.100 5c.3-.5 1.700-1 3.900-1zM8 9.500c1 .4 2.300.5 4 .5s3-.1 4-.5V12c-.3.500-1.700 1-4 1s-3.700-.5-4-1V9.500z',
+ vente:'M4 3h10v18H4V3zm2 2v5h6V5H6zm10 2h2l2 2v8a1 1 0 0 1-2 0v-6l-2-2V7z',
+ caisse:'M3 6h18v12H3V6zm2 2v8h14V8H5zm7 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+ doc:'M6 2h9l5 5v15H6V2zm8 1.500V8h4.500L14 3.500zM8 12h9v1.500H8V12zm0 3h9v1.500H8V15z',
+ par:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3z'
+};
+const NAV=[['','Tableau de bord','dash'],['stocks','Stocks','stock'],['ventes','Ventes','vente'],['caisse','Caisse','caisse'],['documents','Documents','doc'],['params','Paramètres','par']];
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function today(){return ymd(new Date())}
+function addDays(s,n){const a=s.split('-').map(Number);return ymd(new Date(a[0],a[1]-1,a[2]+n))}
+function fdate(s){return s?s.split('-').reverse().join('/'):''}
+const nf=new Intl.NumberFormat('fr-FR');
+const fmtN=n=>nf.format(Math.round(n));
+const fmtL=n=>fmtN(n)+' L';
+const fmtM=n=>fmtN(n)+' MRU';
+const fsg=n=>(n>0?'+':'')+fmtN(n);
+const fpct=x=>(x>0?'+':'')+(Math.round(x*100)/100).toFixed(2).replace('.',',')+' %';
+const fprix=x=>nf.format(x)+' MRU/L';
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+function pInt(v){v=String(v==null?'':v).replace(/\s/g,'');return /^\d{1,9}$/.test(v)?Number(v):null}
+function pInt0(v){return String(v==null?'':v).trim()===''?0:pInt(v)}
+function pDec(v){v=String(v==null?'':v).replace(/\s/g,'').replace(',','.');return /^\d{1,6}(\.\d{1,2})?$/.test(v)?Number(v):null}
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const ico=(k,c)=>'<svg class="ico '+(c||'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>';
+
+/* ---------- état et persistance ---------- */
+let S=null;let memOnly=false;let UI={jour:null};
+function nid(p){S.seq=(S.seq||0)+1;return p+S.seq}
+function save(){S.dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true}}
+function valid(s){
+  if(!s||typeof s!=='object'||s.v!==1||!s.cfg)return false;
+  for(const k of ['cuves','pompes','prix','clients','releves','recep','jauges','caisses','bons','regl','dep','vers','clot','pompistes'])if(!Array.isArray(s[k]))return false;
+  if(!s.cuves.length||!s.pompes.length)return false;
+  for(const r of s.releves){if(!Number.isFinite(r.litres)||r.litres<0||r.idxF<r.idxD||!Number.isFinite(r.montant))return false}
+  for(const c of s.cuves){if(!(c.cap>0)||!(c.ouv>=0)||c.ouv>c.cap)return false}
+  return true;
+}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){memOnly=true}
+  if(raw){
+    try{const s=JSON.parse(raw);if(valid(s))return s;return 'bad'}catch(e){return 'bad'}
+  }
+  return null;
+}
+function resetAll(){try{localStorage.removeItem(KEY)}catch(e){}S=mkSeed();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true}UI={jour:null};location.hash='#/';render()}
+
+/* ---------- jeu de démonstration (fictif, relatif à la date du jour) ---------- */
+function mkSeed(){
+  const T=today(),R=rng(20261223),N=21;
+  const s={v:1,seq:0,seedDate:T,dirty:false,cfg:{station:'Station Démo Tevragh Zeina (fictive)',tol:0.5},
+    tva:{GO:0,SP:0,PL:0},pompistes:['Pompiste A','Pompiste B','Pompiste C','Pompiste D','Pompiste E','Pompiste F'],
+    cuves:[{id:'c1',nom:'Cuve 1',prod:'GO',cap:40000,seuil:6000,ouvDate:addDays(T,-N-1),ouv:30000},
+           {id:'c2',nom:'Cuve 2',prod:'SP',cap:30000,seuil:5000,ouvDate:addDays(T,-N-1),ouv:20000},
+           {id:'c3',nom:'Cuve 3',prod:'PL',cap:8000,seuil:3000,ouvDate:addDays(T,-N-1),ouv:3600}],
+    pompes:[{id:'p1',nom:'Pompe 1',cuve:'c1',g:0},{id:'p2',nom:'Pompe 2',cuve:'c1',g:1},{id:'p3',nom:'Pompe 3',cuve:'c2',g:0},{id:'p4',nom:'Pompe 4',cuve:'c2',g:1},{id:'p5',nom:'Pompe 5',cuve:'c3',g:0}],
+    prix:[],clients:[
+      {id:'k1',nom:'Transport Démo Alpha (fictif)',plafond:400000,delai:30},
+      {id:'k2',nom:'Logistique Démo Bêta (fictive)',plafond:250000,delai:15},
+      {id:'k3',nom:'Administration Démo – parc auto (fictive)',plafond:600000,delai:45},
+      {id:'k4',nom:'ONG Démo Santé (fictive)',plafond:150000,delai:30},
+      {id:'k5',nom:'Entreprise Démo Gamma (fictive)',plafond:300000,delai:30}],
+    releves:[],recep:[],jauges:[],caisses:[],bons:[],regl:[],dep:[],vers:[],clot:[]};
+  const sid=()=>'s'+(++s.seq);
+  const d0=addDays(T,-N-1);
+  s.prix.push({id:sid(),prod:'GO',date:d0,prix:36},{id:sid(),prod:'SP',date:d0,prix:40},{id:sid(),prod:'PL',date:d0,prix:28},{id:sid(),prod:'GO',date:addDays(T,-9),prix:37});
+  const px=(prod,d)=>{let b=null;for(const p of s.prix)if(p.prod===prod&&p.date<=d&&(!b||p.date>b.date))b=p;return b.prix};
+  const idx={p1:148230,p2:131870,p3:90450,p4:87120,p5:15360};
+  const base={p1:1100,p2:900,p3:650,p4:550,p5:180},fac={Matin:.95,Soir:1.05,Nuit:.4};
+  const jp={};s.cuves.forEach(c=>jp[c.id]=c.ouv);
+  let bl=0,report=0,bonN=0;
+  const solde={};s.clients.forEach(c=>solde[c.id]=0);
+  for(let i=-N;i<=0;i++){
+    const d=addDays(T,i),isT=i===0;
+    const rec={};
+    for(const c of s.cuves){
+      if(jp[c.id]<c.cap*0.38&&!(c.id==='c3'&&i>-7)){
+        const u=c.cap>10000?1000:500;
+        const cmd=Math.round((c.cap*0.85-jp[c.id])/u)*u;
+        const livre=cmd-(R()<0.35?Math.round(R()*120):0);
+        bl++;
+        s.recep.push({id:sid(),date:d,cuve:c.id,bl:'BL-DEMO-'+String(bl).padStart(4,'0'),camion:'Citerne DEMO-'+(1+bl%4),cmd:cmd,livre:livre,note:''});
+        rec[c.id]=livre;
+      }
+    }
+    const sales={};
+    const postes=isT?['Matin']:POSTES;
+    const groups={};
+    postes.forEach((po,pi)=>{
+      for(const p of s.pompes){
+        const lit=Math.round(base[p.id]*fac[po]*(0.8+0.4*R()));
+        const pm=s.pompistes[((i+N)+pi*2+p.g*3)%6];
+        const c=s.cuves.find(x=>x.id===p.cuve);
+        const pr=px(c.prod,d);
+        s.releves.push({id:sid(),date:d,poste:po,pompiste:pm,pompe:p.id,cuve:p.cuve,idxD:idx[p.id],idxF:idx[p.id]+lit,litres:lit,prix:pr,montant:Math.round(lit*pr)});
+        idx[p.id]+=lit;sales[p.cuve]=(sales[p.cuve]||0)+lit;
+        const k=po+'|'+pm;(groups[k]=groups[k]||{po:po,pm:pm,att:0}).att+=Math.round(lit*pr);
+      }
+    });
+    let n=0,esp=0;
+    for(const k in groups){
+      const g=groups[k];n++;
+      let bons=0;
+      if(R()<0.4){
+        const cl=s.clients[Math.floor(R()*5)];
+        const lit=200+Math.round(R()*500);const mt=Math.round(lit*px('GO',d));
+        if(solde[cl.id]+mt<=cl.plafond*0.97&&mt<=g.att*0.6){bonN++;s.bons.push({id:sid(),date:d,poste:g.po,pompiste:g.pm,client:cl.id,prod:'GO',litres:lit,prix:px('GO',d),montant:mt,ref:'BC-DEMO-'+String(bonN).padStart(4,'0')});solde[cl.id]+=mt;bons=mt}
+      }
+      const rest=g.att-bons;
+      const mob=Math.round(rest*0.2/10)*10,car=Math.round(rest*0.1/10)*10;
+      let ec=R()<0.15?-(1+Math.floor(R()*8))*50:0;
+      let note='';
+      if(i===-1&&g.po==='Soir'&&!s._sp){s._sp=1;ec=-1500;note='Écart à justifier (fictif)'}
+      s.caisses.push({id:sid(),date:d,poste:g.po,pompiste:g.pm,esp:rest-mob-car+ec,carte:car,mobile:mob,note:note});
+      esp+=rest-mob-car+ec;
+    }
+    if(i===-6){const m=Math.round(solde.k1*0.5/1000)*1000;s.regl.push({id:sid(),date:d,client:'k1',montant:m,mode:'Virement',ref:'VIR-DEMO-01'});solde.k1-=m}
+    if(i===-3){const m=Math.round(solde.k3*0.5/1000)*1000;s.regl.push({id:sid(),date:d,client:'k3',montant:m,mode:'Espèces',ref:'REC-DEMO-01'});solde.k3-=m;esp+=m}
+    let dep=0;
+    if(R()<0.4){dep=(5+Math.floor(R()*25))*100;s.dep.push({id:sid(),date:d,libelle:['Produits d’entretien','Petite réparation','Fournitures de bureau','Transport'][Math.floor(R()*4)],montant:dep})}
+    for(const c of s.cuves){
+      if(isT)continue;
+      const theo=jp[c.id]+(rec[c.id]||0)-(sales[c.id]||0);
+      let l=Math.round(theo*(1+(R()-0.55)*0.005));let nt='';
+      if(c.id==='c2'&&i===-2){l=Math.round(theo*0.976);nt='Écart à vérifier (fictif)'}
+      s.jauges.push({id:sid(),date:d,cuve:c.id,l:l,par:'Chef de station',note:nt});
+      jp[c.id]=l;
+    }
+    if(i<=-2){
+      const att=report+esp-dep;
+      const vers=Math.max(0,Math.floor((att-10000)/1000)*1000);
+      if(vers>0)s.vers.push({id:sid(),date:d,montant:vers,ref:'BORD-DEMO-'+p2(N+i)});
+      const ec=i===-6?-200:0;
+      const comp=att-vers+ec;
+      s.clot.push({id:sid(),date:d,report:report,attendu:att-vers,compte:comp,ecart:ec,note:ec?'Écart de monnaie (fictif)':'',at:d+'T20:00'});
+      report=comp;
+    }
+  }
+  return s;
+}
+
+/* ---------- calculs métier ---------- */
+const byId=(a,id)=>a.find(x=>x.id===id);
+const cuveById=id=>byId(S.cuves,id);
+const pompeById=id=>byId(S.pompes,id);
+const clientById=id=>byId(S.clients,id);
+const ordKey=r=>r.date+POSTES.indexOf(r.poste);
+function prixDu(prod,date){let b=null;for(const p of S.prix)if(p.prod===prod&&p.date<=date&&(!b||p.date>b.date))b=p;return b}
+function baseJauge(cid,date,strict){
+  const c=cuveById(cid);let b={date:c.ouvDate,l:c.ouv};
+  for(const j of S.jauges)if(j.cuve===cid&&(strict?j.date<date:j.date<=date)&&j.date>b.date)b=j;
+  return b;
+}
+function theo(cid,date,strict){
+  const b=baseJauge(cid,date,strict);let s=b.l;
+  for(const r of S.recep)if(r.cuve===cid&&r.date>b.date&&r.date<=date)s+=r.livre;
+  for(const r of S.releves)if(r.cuve===cid&&r.date>b.date&&r.date<=date)s-=r.litres;
+  return s;
+}
+function jInfo(j){const t=theo(j.cuve,j.date,true);const e=j.l-t;const pc=t>0?e/t*100:0;return{theo:t,ecart:e,pct:pc,flag:Math.abs(pc)>S.cfg.tol}}
+function lastJauge(cid){let b=null;for(const j of S.jauges)if(j.cuve===cid&&(!b||j.date>b.date))b=j;return b}
+function litresCuve(cid,from,to){return sum(S.releves.filter(r=>r.cuve===cid&&r.date>=from&&r.date<=to),r=>r.litres)}
+function autonomie(c){const T=today();const l=litresCuve(c.id,addDays(T,-7),addDays(T,-1))/7;if(l<=0)return null;return theo(c.id,T,false)/l}
+function isClosed(d){return S.clot.some(c=>c.date===d)}
+function lockErr(d){return isClosed(d)?'La journée du '+fdate(d)+' est clôturée : rouvrez-la dans Caisse > Clôture pour modifier.':null}
+function grp(date,poste,pm){
+  const rr=S.releves.filter(r=>r.date===date&&r.poste===poste&&r.pompiste===pm);
+  const bons=S.bons.filter(b=>b.date===date&&b.poste===poste&&b.pompiste===pm);
+  return{attendu:sum(rr,r=>r.montant),litres:sum(rr,r=>r.litres),bons:sum(bons,b=>b.montant),n:rr.length};
+}
+function caisseCalc(c){const g=grp(c.date,c.poste,c.pompiste);const remis=c.esp+c.carte+c.mobile+g.bons;return{attendu:g.attendu,bons:g.bons,remis:remis,ecart:remis-g.attendu,litres:g.litres}}
+function soldeClient(id){return sum(S.bons.filter(b=>b.client===id),b=>b.montant)-sum(S.regl.filter(r=>r.client===id),r=>r.montant)}
+function aged(id){
+  let paid=sum(S.regl.filter(r=>r.client===id),r=>r.montant);
+  return S.bons.filter(b=>b.client===id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)).map(b=>{const x=Math.min(paid,b.montant);paid-=x;return{b:b,reste:b.montant-x}}).filter(x=>x.reste>0);
+}
+function echu(id,at){const c=clientById(id);at=at||today();return sum(aged(id).filter(x=>addDays(x.b.date,c.delai)<at),x=>x.reste)}
+function reportCaisse(d){let b=null;for(const c of S.clot)if(c.date<d&&(!b||c.date>b.date))b=c;return b?b.compte:0}
+function cashDay(d){
+  const esp=sum(S.caisses.filter(c=>c.date===d),c=>c.esp);
+  const rg=sum(S.regl.filter(r=>r.date===d&&r.mode==='Espèces'),r=>r.montant);
+  const dep=sum(S.dep.filter(x=>x.date===d),x=>x.montant),vs=sum(S.vers.filter(x=>x.date===d),x=>x.montant);
+  const rep=reportCaisse(d);
+  return{rep:rep,esp:esp,rg:rg,dep:dep,vers:vs,attendu:rep+esp+rg-dep-vs};
+}
+function checkAll(){
+  const T=today();
+  for(const c of S.cuves){
+    for(let d=addDays(c.ouvDate,1);d<=T;d=addDays(d,1)){
+      const s=theo(c.id,d,true);
+      if(s<0)return 'Stock théorique négatif sur '+c.nom+' le '+fdate(d)+' ('+fmtL(s)+') : saisissez d’abord la réception ou corrigez les relevés.';
+      if(s>c.cap)return 'Capacité dépassée sur '+c.nom+' le '+fdate(d)+' ('+fmtL(s)+' pour '+fmtL(c.cap)+').';
+    }
+  }
+  for(const c of S.clients)if(soldeClient(c.id)<0)return 'Le compte de '+c.nom+' deviendrait créditeur : opération refusée.';
+  const seen={};
+  for(const b of S.bons){const k=b.date+'|'+b.poste+'|'+b.pompiste;if(!seen[k]){seen[k]=1;const g=grp(b.date,b.poste,b.pompiste);if(g.bons>g.attendu)return 'Les bons en compte dépassent les ventes du poste '+b.poste+' du '+fdate(b.date)+'.'}}
+  for(const c of S.caisses){if(grp(c.date,c.poste,c.pompiste).n===0)return 'Une saisie de caisse (poste '+c.poste+', '+fdate(c.date)+') n’aurait plus de relevé d’index : supprimez d’abord la caisse.'}
+  return null;
+}
+function commit(fn){
+  const snap=JSON.stringify(S);fn();const e=checkAll();
+  if(e){S=JSON.parse(snap);return e}
+  save();return null;
+}
+function futureErr(d){if(!d)return 'Date obligatoire.';if(d>today())return 'La date ne peut pas être dans le futur.';return null}
+function cuveDateErr(c,d){return d<=c.ouvDate?'Date antérieure à l’ouverture du stock de '+c.nom+' ('+fdate(addDays(c.ouvDate,1))+').':null}
+function alerts(){
+  const T=today(),out=[];
+  for(const c of S.cuves){
+    const s=theo(c.id,T,false);
+    if(s<=c.seuil)out.push({l:'bad',t:c.nom+' ('+PROD[c.prod]+') : stock '+fmtL(s)+' sous le seuil d’alerte ('+fmtL(c.seuil)+').',go:'#/stocks'});
+    const a=autonomie(c);if(a!==null&&a<3&&s>c.seuil)out.push({l:'warn',t:c.nom+' : autonomie estimée '+a.toFixed(1).replace('.',',')+' jours.',go:'#/stocks'});
+  }
+  for(const j of S.jauges){if(j.date>=addDays(T,-7)){const x=jInfo(j);if(x.flag)out.push({l:Math.abs(x.pct)>2?'bad':'warn',t:'Écart de jaugeage '+cuveById(j.cuve).nom+' le '+fdate(j.date)+' : '+fsg(x.ecart)+' L ('+fpct(x.pct)+').',go:'#/stocks/ecarts'})}}
+  for(const c of S.caisses){if(c.date>=addDays(T,-3)){const x=caisseCalc(c);if(x.ecart!==0)out.push({l:Math.abs(x.ecart)>=1000?'bad':'warn',t:'Écart de caisse '+c.pompiste+', poste '+c.poste+' du '+fdate(c.date)+' : '+fsg(x.ecart)+' MRU.',go:'#/caisse'})}}
+  const seen={};
+  for(const r of S.releves){if(r.date>=addDays(T,-3)){const k=r.date+r.poste+r.pompiste;if(!seen[k]){seen[k]=1;if(!S.caisses.some(c=>c.date===r.date&&c.poste===r.poste&&c.pompiste===r.pompiste))out.push({l:'warn',t:'Caisse non saisie : '+r.pompiste+', poste '+r.poste+' du '+fdate(r.date)+'.',go:'#/caisse'})}}}
+  const days={};S.releves.forEach(r=>{days[r.date]=1});
+  Object.keys(days).sort().forEach(d=>{if(d<T&&!isClosed(d))out.push({l:'warn',t:'Journée du '+fdate(d)+' non clôturée.',go:'#/caisse/cloture'})});
+  for(const c of S.clients){
+    const so=soldeClient(c.id);if(so>c.plafond*0.9)out.push({l:'warn',t:c.nom+' : '+Math.round(so/c.plafond*100)+' % du plafond utilisé.',go:'#/caisse/comptes'});
+    const e=echu(c.id);if(e>0)out.push({l:'bad',t:c.nom+' : '+fmtM(e)+' échus (délai de '+c.delai+' jours).',go:'#/caisse/comptes'});
+  }
+  for(const p of Object.keys(PROD)){const x=prixDu(p,T);if(S.cuves.some(c=>c.prod===p)){if(!x)out.push({l:'bad',t:'Aucun prix saisi pour '+PROD[p]+'.',go:'#/ventes/prix'});else if(x.date<addDays(T,-30))out.push({l:'warn',t:'Prix '+PROD[p]+' en vigueur depuis le '+fdate(x.date)+' : à confirmer.',go:'#/ventes/prix'})}}
+  out.sort((a,b)=>(a.l==='bad'?0:1)-(b.l==='bad'?0:1));
+  return out;
+}
+
+/* ---------- formulaires ---------- */
+function opt(arr,sel){return arr.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(sel)?' selected':'')+'>'+esc(o[1])+'</option>').join('')}
+function fieldHTML(f){
+  const id='f_'+f.k;let inp;
+  if(f.t==='select')inp='<select class="inp" id="'+id+'">'+opt(f.o,f.v)+'</select>';
+  else if(f.t==='date')inp='<input class="inp" id="'+id+'" type="date" max="'+today()+'" value="'+esc(f.v||'')+'">';
+  else if(f.t==='area')inp='<textarea class="inp" id="'+id+'" rows="2">'+esc(f.v||'')+'</textarea>';
+  else inp='<input class="inp" id="'+id+'" type="text" '+(f.t==='int'||f.t==='dec'?'inputmode="'+(f.t==='dec'?'decimal':'numeric')+'" ':'')+'autocomplete="off" value="'+esc(f.v==null?'':f.v)+'" placeholder="'+esc(f.ph||'')+'">';
+  return '<div class="field'+(f.full?' full':'')+'"><label for="'+id+'">'+esc(f.l)+(f.req?' *':'')+'</label>'+inp+'</div>';
+}
+let formCfg=null;
+function vals(){const v={};formCfg.fields.forEach(f=>{const e=$('#f_'+f.k);v[f.k]=e?e.value:''});return v}
+function refreshInfo(k){
+  if(!formCfg||!formCfg.onChange)return;
+  const r=formCfg.onChange(vals(),(kk,vv)=>{const e=$('#f_'+kk);if(e&&!e.dataset.touched)e.value=vv},k);
+  $('#finfo').innerHTML=r||'';
+}
+function openForm(cfg){
+  formCfg=cfg;
+  $('#modalRoot').innerHTML='<div class="modal-bg" data-act="mbg"><form class="modal" id="mform" role="dialog" aria-modal="true" aria-label="'+esc(cfg.title)+'" novalidate><h2>'+esc(cfg.title)+'</h2>'+(cfg.intro?'<p class="muted small" style="margin:0 0 10px">'+cfg.intro+'</p>':'')+'<div class="fgrid">'+cfg.fields.map(fieldHTML).join('')+'</div><div class="finfo" id="finfo"></div><div class="ferr" id="ferr" role="alert"></div><div class="mact"><button type="button" class="btn" data-act="mclose">Annuler</button><button type="submit" class="btn primary">'+esc(cfg.submit||'Enregistrer')+'</button></div></form></div>';
+  const f=$('#mform');
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const r=cfg.onSubmit(vals());
+    if(r){$('#ferr').textContent=r;return}
+    closeForm();render();if(cfg.done)toast(cfg.done);
+  });
+  f.addEventListener('input',e=>{if(e.target.dataset)e.target.dataset.touched='1';refreshInfo(e.target.id.slice(2))});
+  f.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='date'){if(e.target.dataset.touched)delete e.target.dataset.touched;refreshInfo(e.target.id.slice(2))}});
+  refreshInfo(null);
+  const first=f.querySelector('input,select,textarea');if(first)first.focus();
+}
+function closeForm(){$('#modalRoot').innerHTML='';formCfg=null}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;e.setAttribute('role','status');document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&formCfg)closeForm()});
+
+/* --- relevé d'index --- */
+function prevReading(pid,d,poste,exceptId){
+  const k=d+POSTES.indexOf(poste);let p=null,n=null;
+  for(const r of S.releves){if(r.pompe!==pid||r.id===exceptId)continue;const rk=ordKey(r);if(rk<k){if(!p||rk>ordKey(p))p=r}else if(rk>k){if(!n||rk<ordKey(n))n=r}}
+  return{prev:p,next:n};
+}
+function formReleve(pre){
+  pre=pre||{};
+  const pmOpt=S.pompistes.map(x=>[x,x]);
+  openForm({title:'Relevé d’index d’une pompe',submit:'Enregistrer le relevé',done:'Relevé enregistré.',
+    intro:'Index de début = index de fin du relevé précédent de la pompe. Le prix appliqué est le prix du jour saisi dans Ventes > Prix.',
+    fields:[
+      {k:'date',l:'Date',t:'date',v:pre.date||UI.jour||today(),req:1},
+      {k:'poste',l:'Poste',t:'select',o:POSTES.map(p=>[p,p+' ('+POSTE_H[p]+')']),v:pre.poste||'Matin'},
+      {k:'pompiste',l:'Pompiste',t:'select',o:pmOpt,v:pre.pompiste},
+      {k:'pompe',l:'Pompe',t:'select',o:S.pompes.map(p=>[p.id,p.nom+' – '+PROD[cuveById(p.cuve).prod]]),v:pre.pompe},
+      {k:'idxD',l:'Index de début (L)',t:'int',req:1,v:pre.idxD},
+      {k:'idxF',l:'Index de fin (L)',t:'int',req:1}
+    ],
+    onChange(v,set,k){
+      if(k===null||k==='date'||k==='poste'||k==='pompe'){const pr=prevReading(v.pompe,v.date,v.poste).prev;if(pr)set('idxD',pr.idxF)}
+      const w=vals();const a=pInt(w.idxD),b=pInt(w.idxF);const c=cuveById(pompeById(w.pompe).cuve);const px=prixDu(c.prod,w.date);
+      if(a===null||b===null)return px?'Prix du jour '+PROD[c.prod]+' : '+fprix(px.prix)+' (depuis le '+fdate(px.date)+').':'<span class="bad">Aucun prix saisi pour '+PROD[c.prod]+' à cette date.</span>';
+      if(b<a)return '<span class="bad">Index de fin inférieur à l’index de début.</span>';
+      return 'Litres vendus : <b>'+fmtL(b-a)+'</b>'+(px?' · Montant : <b>'+fmtM(Math.round((b-a)*px.prix))+'</b> (prix '+fprix(px.prix)+')':' · <span class="bad">prix manquant</span>');
+    },
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;e=lockErr(v.date);if(e)return e;
+      const pompe=pompeById(v.pompe),c=cuveById(pompe.cuve);
+      e=cuveDateErr(c,v.date);if(e)return e;
+      const a=pInt(v.idxD),b=pInt(v.idxF);
+      if(a===null||b===null)return 'Index : nombres entiers positifs uniquement.';
+      if(b<a)return 'L’index de fin ('+fmtN(b)+') doit être supérieur ou égal à l’index de début ('+fmtN(a)+').';
+      if(!v.pompiste)return 'Pompiste obligatoire.';
+      if(S.releves.some(r=>r.date===v.date&&r.poste===v.poste&&r.pompe===v.pompe))return 'Un relevé existe déjà pour '+pompe.nom+', poste '+v.poste+' du '+fdate(v.date)+'.';
+      const pn=prevReading(v.pompe,v.date,v.poste);
+      if(pn.prev&&a<pn.prev.idxF)return 'L’index de début ('+fmtN(a)+') est inférieur à l’index de fin du relevé précédent ('+fmtN(pn.prev.idxF)+', '+fdate(pn.prev.date)+' '+pn.prev.poste+').';
+      if(pn.next&&b>pn.next.idxD)return 'L’index de fin ('+fmtN(b)+') dépasse l’index de début du relevé suivant ('+fmtN(pn.next.idxD)+', '+fdate(pn.next.date)+' '+pn.next.poste+').';
+      const px=prixDu(c.prod,v.date);
+      if(!px)return 'Aucun prix saisi pour '+PROD[c.prod]+' à cette date : renseignez-le dans Ventes > Prix.';
+      const lit=b-a;
+      return commit(()=>S.releves.push({id:nid('r'),date:v.date,poste:v.poste,pompiste:v.pompiste,pompe:v.pompe,cuve:pompe.cuve,idxD:a,idxF:b,litres:lit,prix:px.prix,montant:Math.round(lit*px.prix)}));
+    }
+  });
+}
+function formPrix(prod){
+  openForm({title:'Changer le prix du jour',submit:'Enregistrer le prix',done:'Prix enregistré.',
+    intro:'Le prix est saisi par vous, daté, et s’applique aux relevés de cette date et des suivantes. Les relevés déjà enregistrés gardent leur prix.',
+    fields:[{k:'prod',l:'Produit',t:'select',o:Object.keys(PROD).map(p=>[p,PROD[p]]),v:prod||'GO'},{k:'date',l:'En vigueur à partir du',t:'date',v:today(),req:1},{k:'prix',l:'Prix (MRU par litre)',t:'dec',req:1,full:1,ph:'ex. 38,5'}],
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;
+      const p=pDec(v.prix);if(p===null||p<=0)return 'Prix invalide : nombre positif avec 2 décimales au plus.';
+      if(p>10000)return 'Prix invraisemblable (plus de 10 000 MRU par litre).';
+      if(S.prix.some(x=>x.prod===v.prod&&x.date===v.date))return 'Un prix existe déjà pour '+PROD[v.prod]+' à cette date.';
+      S.prix.push({id:nid('x'),prod:v.prod,date:v.date,prix:p});save();return null;
+    }});
+}
+function formRecep(cid){
+  openForm({title:'Réception de carburant',submit:'Enregistrer la réception',done:'Réception enregistrée.',
+    fields:[{k:'date',l:'Date',t:'date',v:today(),req:1},{k:'cuve',l:'Cuve',t:'select',o:S.cuves.map(c=>[c.id,c.nom+' – '+PROD[c.prod]]),v:cid},
+      {k:'bl',l:'N° du bon de livraison',t:'text',req:1,ph:'BL-DEMO-…'},{k:'camion',l:'Camion-citerne',t:'text',req:1,ph:'ex. Citerne DEMO-1'},
+      {k:'cmd',l:'Quantité commandée (L)',t:'int',req:1},{k:'livre',l:'Quantité livrée (L)',t:'int',req:1},{k:'note',l:'Remarque',t:'text',full:1}],
+    onChange(v){const c=cuveById(v.cuve),l=pInt(v.livre),m=pInt(v.cmd);const s=theo(c.id,v.date||today(),false);
+      return 'Stock théorique '+c.nom+' : '+fmtL(s)+' · capacité '+fmtL(c.cap)+(l!==null?' · après réception : <b>'+fmtL(s+l)+'</b>':'')+(l!==null&&m!==null&&l!==m?' · écart livré/commandé : '+fsg(l-m)+' L':'')},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;
+      const c=cuveById(v.cuve);e=cuveDateErr(c,v.date);if(e)return e;
+      if(!v.bl.trim())return 'N° de bon de livraison obligatoire.';
+      if(S.recep.some(r=>r.bl.toLowerCase()===v.bl.trim().toLowerCase()))return 'Ce bon de livraison est déjà enregistré.';
+      if(!v.camion.trim())return 'Camion-citerne obligatoire.';
+      const m=pInt(v.cmd),l=pInt(v.livre);
+      if(m===null||m<=0)return 'Quantité commandée : entier strictement positif.';
+      if(l===null||l<=0)return 'Quantité livrée : entier strictement positif.';
+      return commit(()=>S.recep.push({id:nid('rc'),date:v.date,cuve:v.cuve,bl:v.bl.trim(),camion:v.camion.trim(),cmd:m,livre:l,note:v.note.trim()}));
+    }});
+}
+function formJauge(cid){
+  openForm({title:'Jaugeage d’une cuve',submit:'Enregistrer le jaugeage',done:'Jaugeage enregistré.',
+    intro:'Le stock jaugé devient la nouvelle base du stock théorique.',
+    fields:[{k:'date',l:'Date (fin de journée)',t:'date',v:today(),req:1},{k:'cuve',l:'Cuve',t:'select',o:S.cuves.map(c=>[c.id,c.nom+' – '+PROD[c.prod]]),v:cid},
+      {k:'l',l:'Stock jaugé (L)',t:'int',req:1},{k:'par',l:'Opérateur',t:'text',req:1,v:'Chef de station'},{k:'note',l:'Remarque',t:'text',full:1}],
+    onChange(v){const c=cuveById(v.cuve);if(!v.date)return '';const t=theo(c.id,v.date,true);const l=pInt(v.l);
+      if(l===null)return 'Stock théorique à cette date : <b>'+fmtL(t)+'</b>';
+      const e=l-t,pc=t>0?e/t*100:0;return 'Théorique <b>'+fmtL(t)+'</b> · écart <b class="'+(Math.abs(pc)>S.cfg.tol?'bad':'')+'">'+fsg(e)+' L ('+fpct(pc)+')</b> · tolérance '+String(S.cfg.tol).replace('.',',')+' %'},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;
+      const c=cuveById(v.cuve);e=cuveDateErr(c,v.date);if(e)return e;
+      const l=pInt(v.l);if(l===null)return 'Stock jaugé : entier positif ou nul (le stock ne peut pas être négatif).';
+      if(l>c.cap)return 'Le stock jaugé ('+fmtL(l)+') dépasse la capacité de '+c.nom+' ('+fmtL(c.cap)+').';
+      if(!v.par.trim())return 'Opérateur obligatoire.';
+      if(S.jauges.some(j=>j.cuve===v.cuve&&j.date===v.date))return 'Un jaugeage existe déjà pour '+c.nom+' à cette date.';
+      return commit(()=>S.jauges.push({id:nid('j'),date:v.date,cuve:v.cuve,l:l,par:v.par.trim(),note:v.note.trim()}));
+    }});
+}
+function formCaisse(pre){
+  pre=pre||{};
+  openForm({title:'Caisse d’un poste',submit:'Enregistrer la caisse',done:'Caisse enregistrée.',
+    intro:'Montants remis par le pompiste. Les bons en compte sont repris automatiquement.',
+    fields:[{k:'date',l:'Date',t:'date',v:pre.date||UI.jour||today(),req:1},{k:'poste',l:'Poste',t:'select',o:POSTES.map(p=>[p,p]),v:pre.poste||'Matin'},
+      {k:'pompiste',l:'Pompiste',t:'select',o:S.pompistes.map(x=>[x,x]),v:pre.pompiste,full:1},
+      {k:'esp',l:'Espèces remises (MRU)',t:'int',v:pre.esp},{k:'carte',l:'Carte (MRU)',t:'int',v:pre.carte},{k:'mobile',l:'Paiement mobile (MRU)',t:'int',v:pre.mobile},{k:'note',l:'Remarque',t:'text'}],
+    onChange(v){const g=grp(v.date,v.poste,v.pompiste);const a=pInt0(v.esp),b=pInt0(v.carte),c=pInt0(v.mobile);
+      if(!g.n)return '<span class="bad">Aucun relevé d’index pour ce poste et ce pompiste.</span>';
+      if(a===null||b===null||c===null)return 'Attendu : <b>'+fmtM(g.attendu)+'</b>';
+      const remis=a+b+c+g.bons;const e=remis-g.attendu;
+      return 'Attendu (index) <b>'+fmtM(g.attendu)+'</b> · bons en compte '+fmtM(g.bons)+' · remis total <b>'+fmtM(remis)+'</b> · écart <b class="'+(e?'bad':'')+'">'+fsg(e)+' MRU</b>'},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;e=lockErr(v.date);if(e)return e;
+      const a=pInt0(v.esp),b=pInt0(v.carte),c=pInt0(v.mobile);
+      if(a===null||b===null||c===null)return 'Montants : entiers positifs ou nuls uniquement.';
+      const g=grp(v.date,v.poste,v.pompiste);
+      if(!g.n)return 'Aucun relevé d’index pour '+v.pompiste+', poste '+v.poste+' du '+fdate(v.date)+' : saisissez d’abord les index.';
+      if(S.caisses.some(x=>x.date===v.date&&x.poste===v.poste&&x.pompiste===v.pompiste))return 'La caisse de ce poste est déjà saisie (supprimez-la pour la ressaisir).';
+      return commit(()=>S.caisses.push({id:nid('ca'),date:v.date,poste:v.poste,pompiste:v.pompiste,esp:a,carte:b,mobile:c,note:v.note.trim()}));
+    }});
+}
+function formBon(cid){
+  openForm({title:'Bon carburant – client en compte',submit:'Enregistrer le bon',done:'Bon enregistré.',
+    intro:'Le montant est calculé avec le prix du jour. Le bon vient en déduction de la caisse du poste.',
+    fields:[{k:'date',l:'Date',t:'date',v:UI.jour||today(),req:1},{k:'poste',l:'Poste',t:'select',o:POSTES.map(p=>[p,p])},
+      {k:'pompiste',l:'Pompiste',t:'select',o:S.pompistes.map(x=>[x,x])},{k:'client',l:'Client',t:'select',o:S.clients.map(c=>[c.id,c.nom]),v:cid},
+      {k:'prod',l:'Produit',t:'select',o:Object.keys(PROD).map(p=>[p,PROD[p]])},{k:'litres',l:'Litres',t:'int',req:1},{k:'ref',l:'N° du bon',t:'text',req:1,full:1,ph:'BC-DEMO-…'}],
+    onChange(v){const px=prixDu(v.prod,v.date);const l=pInt(v.litres);const c=clientById(v.client);const so=soldeClient(c.id);
+      if(!px)return '<span class="bad">Aucun prix saisi pour ce produit.</span>';
+      return 'Prix du jour '+fprix(px.prix)+(l!==null?' · montant <b>'+fmtM(Math.round(l*px.prix))+'</b>':'')+' · solde actuel '+fmtM(so)+' / plafond '+fmtM(c.plafond)},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;e=lockErr(v.date);if(e)return e;
+      const l=pInt(v.litres);if(l===null||l<=0)return 'Litres : entier strictement positif.';
+      if(!v.ref.trim())return 'N° de bon obligatoire.';
+      if(S.bons.some(b=>b.ref.toLowerCase()===v.ref.trim().toLowerCase()))return 'Ce n° de bon existe déjà.';
+      const px=prixDu(v.prod,v.date);if(!px)return 'Aucun prix saisi pour '+PROD[v.prod]+' à cette date.';
+      const g=grp(v.date,v.poste,v.pompiste);
+      if(!g.n)return 'Aucun relevé d’index pour ce poste et ce pompiste : saisissez d’abord les index.';
+      const mt=Math.round(l*px.prix),c=clientById(v.client);
+      if(soldeClient(c.id)+mt>c.plafond)return 'Plafond dépassé pour '+c.nom+' : solde '+fmtM(soldeClient(c.id))+' + bon '+fmtM(mt)+' > plafond '+fmtM(c.plafond)+'.';
+      return commit(()=>S.bons.push({id:nid('b'),date:v.date,poste:v.poste,pompiste:v.pompiste,client:v.client,prod:v.prod,litres:l,prix:px.prix,montant:mt,ref:v.ref.trim()}));
+    }});
+}
+function formRegl(cid){
+  openForm({title:'Règlement d’un client en compte',submit:'Enregistrer le règlement',done:'Règlement enregistré.',
+    fields:[{k:'date',l:'Date',t:'date',v:UI.jour||today(),req:1},{k:'client',l:'Client',t:'select',o:S.clients.map(c=>[c.id,c.nom]),v:cid},
+      {k:'montant',l:'Montant (MRU)',t:'int',req:1},{k:'mode',l:'Mode',t:'select',o:MODES.map(m=>[m,m])},{k:'ref',l:'Référence',t:'text',full:1}],
+    onChange(v){return 'Solde dû : <b>'+fmtM(soldeClient(v.client))+'</b>'},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;e=lockErr(v.date);if(e)return e;
+      const m=pInt(v.montant);if(m===null||m<=0)return 'Montant : entier strictement positif.';
+      if(m>soldeClient(v.client))return 'Le règlement ('+fmtM(m)+') dépasse le solde dû ('+fmtM(soldeClient(v.client))+').';
+      return commit(()=>S.regl.push({id:nid('g'),date:v.date,client:v.client,montant:m,mode:v.mode,ref:v.ref.trim()}));
+    }});
+}
+function formClient(){
+  openForm({title:'Nouveau client en compte',submit:'Créer le client',done:'Client créé.',
+    fields:[{k:'nom',l:'Nom (fictif dans la démo)',t:'text',req:1,full:1},{k:'plafond',l:'Plafond (MRU)',t:'int',req:1},{k:'delai',l:'Délai de paiement (jours)',t:'int',req:1,v:30}],
+    onSubmit(v){
+      if(!v.nom.trim())return 'Nom obligatoire.';
+      if(S.clients.some(c=>c.nom.toLowerCase()===v.nom.trim().toLowerCase()))return 'Ce client existe déjà.';
+      const p=pInt(v.plafond),d=pInt(v.delai);
+      if(p===null||p<=0)return 'Plafond : entier strictement positif.';
+      if(d===null||d<1||d>365)return 'Délai : entre 1 et 365 jours.';
+      S.clients.push({id:nid('k'),nom:v.nom.trim(),plafond:p,delai:d});save();return null;
+    }});
+}
+function formDep(kind){
+  const isV=kind==='vers';
+  openForm({title:isV?'Versement en banque':'Dépense de caisse',submit:'Enregistrer',done:'Enregistré.',
+    fields:[{k:'date',l:'Date',t:'date',v:UI.jour||today(),req:1},{k:'montant',l:'Montant (MRU)',t:'int',req:1},{k:'txt',l:isV?'N° de bordereau':'Libellé',t:'text',req:1,full:1}],
+    onChange(v){return v.date?'Espèces disponibles en caisse ce jour : <b>'+fmtM(cashDay(v.date).attendu)+'</b>':''},
+    onSubmit(v){
+      let e=futureErr(v.date);if(e)return e;e=lockErr(v.date);if(e)return e;
+      const m=pInt(v.montant);if(m===null||m<=0)return 'Montant : entier strictement positif.';
+      if(!v.txt.trim())return isV?'N° de bordereau obligatoire.':'Libellé obligatoire.';
+      const av=cashDay(v.date).attendu;
+      if(m>av)return (isV?'Le versement':'La dépense')+' ('+fmtM(m)+') dépasse les espèces disponibles ('+fmtM(av)+').';
+      if(isV)S.vers.push({id:nid('v'),date:v.date,montant:m,ref:v.txt.trim()});else S.dep.push({id:nid('d'),date:v.date,libelle:v.txt.trim(),montant:m});
+      save();return null;
+    }});
+}
+function formCloture(d){
+  const c=cashDay(d);
+  openForm({title:'Clôture de la journée du '+fdate(d),submit:'Clôturer la journée',done:'Journée clôturée.',
+    intro:'Espèces attendues en caisse : <b>'+fmtM(c.attendu)+'</b> (report '+fmtM(c.rep)+' + espèces '+fmtM(c.esp+c.rg)+' − dépenses '+fmtM(c.dep)+' − versements '+fmtM(c.vers)+').',
+    fields:[{k:'compte',l:'Espèces comptées (MRU)',t:'int',req:1},{k:'note',l:'Remarque (obligatoire si écart)',t:'text',full:1}],
+    onChange(v){const m=pInt(v.compte);return m===null?'':'Écart de clôture : <b class="'+(m-c.attendu?'bad':'')+'">'+fsg(m-c.attendu)+' MRU</b>'},
+    onSubmit(v){
+      if(isClosed(d))return 'Journée déjà clôturée.';
+      const m=pInt(v.compte);if(m===null)return 'Espèces comptées : entier positif ou nul.';
+      const days=[...new Set(S.releves.map(r=>r.date))];
+      if(!days.includes(d))return 'Aucune vente enregistrée ce jour : rien à clôturer.';
+      const prior=days.filter(x=>x<d&&!isClosed(x)).sort()[0];
+      if(prior)return 'Clôturez d’abord la journée du '+fdate(prior)+'.';
+      const miss=[];const seen={};
+      S.releves.filter(r=>r.date===d).forEach(r=>{const k=r.poste+'|'+r.pompiste;if(!seen[k]){seen[k]=1;if(!S.caisses.some(x=>x.date===d&&x.poste===r.poste&&x.pompiste===r.pompiste))miss.push(r.poste+' / '+r.pompiste)}});
+      if(miss.length)return 'Caisse non saisie pour : '+miss.join(', ')+'.';
+      const ec=m-c.attendu;
+      if(ec!==0&&!v.note.trim())return 'Écart de '+fsg(ec)+' MRU : une remarque est obligatoire.';
+      S.clot.push({id:nid('cl'),date:d,report:c.rep,attendu:c.attendu,compte:m,ecart:ec,note:v.note.trim(),at:new Date().toISOString()});save();return null;
+    }});
+}
+function formCuve(){
+  openForm({title:'Nouvelle cuve',submit:'Créer la cuve',done:'Cuve créée.',
+    fields:[{k:'nom',l:'Nom',t:'text',req:1},{k:'prod',l:'Produit',t:'select',o:Object.keys(PROD).map(p=>[p,PROD[p]])},{k:'cap',l:'Capacité (L)',t:'int',req:1},{k:'seuil',l:'Seuil d’alerte (L)',t:'int',req:1},{k:'ouv',l:'Stock d’ouverture (L)',t:'int',req:1},{k:'date',l:'Au début de la journée du',t:'date',v:today(),req:1}],
+    onSubmit(v){
+      if(!v.nom.trim())return 'Nom obligatoire.';if(S.cuves.some(c=>c.nom.toLowerCase()===v.nom.trim().toLowerCase()))return 'Ce nom de cuve existe déjà.';
+      const cap=pInt(v.cap),se=pInt(v.seuil),ou=pInt(v.ouv);
+      if(cap===null||cap<=0)return 'Capacité : entier strictement positif.';
+      if(se===null||se>=cap)return 'Seuil : entier inférieur à la capacité.';
+      if(ou===null)return 'Stock d’ouverture : entier positif ou nul (jamais négatif).';
+      if(ou>cap)return 'Le stock d’ouverture dépasse la capacité.';
+      let e=futureErr(v.date);if(e)return e;
+      S.cuves.push({id:nid('c'),nom:v.nom.trim(),prod:v.prod,cap:cap,seuil:se,ouvDate:addDays(v.date,-1),ouv:ou});save();return null;
+    }});
+}
+function formPompe(){
+  openForm({title:'Nouvelle pompe',submit:'Créer la pompe',done:'Pompe créée.',
+    fields:[{k:'nom',l:'Nom',t:'text',req:1},{k:'cuve',l:'Cuve alimentée',t:'select',o:S.cuves.map(c=>[c.id,c.nom+' – '+PROD[c.prod]])},{k:'idx',l:'Index actuel du compteur (L)',t:'int',req:1,full:1}],
+    onSubmit(v){
+      if(!v.nom.trim())return 'Nom obligatoire.';if(S.pompes.some(p=>p.nom.toLowerCase()===v.nom.trim().toLowerCase()))return 'Ce nom de pompe existe déjà.';
+      if(pInt(v.idx)===null)return 'Index : entier positif ou nul.';
+      S.pompes.push({id:nid('p'),nom:v.nom.trim(),cuve:v.cuve,g:S.pompes.length%2});save();return null;
+    }});
+}
+function formPompiste(){
+  openForm({title:'Nouveau pompiste',submit:'Ajouter',done:'Pompiste ajouté.',fields:[{k:'nom',l:'Nom (fictif dans la démo)',t:'text',req:1,full:1}],
+    onSubmit(v){const n=v.nom.trim();if(!n)return 'Nom obligatoire.';if(S.pompistes.some(x=>x.toLowerCase()===n.toLowerCase()))return 'Ce pompiste existe déjà.';S.pompistes.push(n);save();return null}});
+}
+function formTva(){
+  openForm({title:'TVA par produit',submit:'Enregistrer',done:'Taux enregistrés.',fields:Object.keys(PROD).map(p=>({k:p,l:PROD[p]+' (%)',t:'dec',v:String(S.tva[p]).replace('.',','),req:1})),
+    onSubmit(v){const o={};for(const p of Object.keys(PROD)){const t=pDec(v[p]);if(t===null||t>100)return 'Taux invalide pour '+PROD[p]+' (0 à 100).';o[p]=t}S.tva=o;save();return null}});
+}
+function formCfg2(){
+  openForm({title:'Paramètres de la station',submit:'Enregistrer',done:'Paramètres enregistrés.',
+    fields:[{k:'nom',l:'Nom de la station (fictif)',t:'text',v:S.cfg.station,full:1,req:1},{k:'tol',l:'Tolérance d’écart de jaugeage (%)',t:'dec',v:String(S.cfg.tol).replace('.',','),full:1,req:1}],
+    onSubmit(v){if(!v.nom.trim())return 'Nom obligatoire.';const t=pDec(v.tol);if(t===null||t>10)return 'Tolérance : nombre entre 0 et 10.';S.cfg.station=v.nom.trim();S.cfg.tol=t;save();return null}});
+}
+
+/* ---------- vues ---------- */
+const seg=(base,tabs,cur)=>'<div class="seg">'+tabs.map(t=>'<a href="#/'+base+(t[0]?'/'+t[0]:'')+'" class="'+((t[0]||'')===(cur||'')?'on':'')+'">'+t[1]+'</a>').join('')+'</div>';
+const demoBanner='<div class="demo-banner" role="note">Démo — données fictives. Station, pompistes, clients, prix et montants sont inventés ; rien n’est transmis ni relié à un équipement.</div>';
+const bdg=(c,t)=>'<span class="badge '+c+'">'+esc(t)+'</span>';
+const del=(k,id)=>'<button class="btn text sm danger" type="button" data-act="del" data-k="'+k+'" data-id="'+id+'" aria-label="Supprimer">Supprimer</button>';
+function gauge(s,c){
+  const pc=Math.max(0,Math.min(100,s/c.cap*100));const cl=s<=c.seuil?'bad':(s<=c.seuil*1.5?'warn':'');
+  return '<div class="bar-bg" role="img" aria-label="'+Math.round(pc)+' % de la capacité"><div class="bar-fg '+cl+'" style="width:'+pc+'%"></div><div class="bar-mark" style="left:'+(c.seuil/c.cap*100)+'%" title="Seuil d’alerte"></div></div>';
+}
+function cuveCard(c){
+  const T=today(),s=theo(c.id,T,false),a=autonomie(c),lj=lastJauge(c.id);
+  return '<div class="cuve"><div class="row"><b>'+esc(c.nom)+' – '+PROD[c.prod]+'</b><span>'+(s<=c.seuil?bdg('bad','Sous le seuil'):bdg('ok','Au-dessus du seuil'))+'</span></div>'+gauge(s,c)+
+   '<div class="row"><span><b>'+fmtL(s)+'</b> théorique / '+fmtL(c.cap)+' ('+Math.round(Math.max(0,s)/c.cap*100)+' %)</span><span class="muted">Autonomie : '+(a===null?'—':a.toFixed(1).replace('.',',')+' j')+'</span></div>'+
+   '<div class="row muted"><span>Seuil '+fmtL(c.seuil)+'</span><span>'+(lj?'Dernier jaugeage '+fdate(lj.date)+' : '+fmtL(lj.l):'Aucun jaugeage')+'</span></div></div>';
+}
+function viewDash(){
+  const T=today(),M=T.slice(0,7);
+  const rj=S.releves.filter(r=>r.date===T),rm=S.releves.filter(r=>r.date.slice(0,7)===M);
+  const cj=S.caisses.filter(c=>c.date===T).map(caisseCalc),cm=S.caisses.filter(c=>c.date.slice(0,7)===M).map(caisseCalc);
+  const impayes=sum(S.clients,c=>soldeClient(c.id)),ech=sum(S.clients,c=>echu(c.id));
+  const al=alerts();const nb=al.filter(a=>a.l==='bad').length;
+  let h='<div class="topbar"><h1>Tableau de bord</h1><span class="muted small">'+esc(S.cfg.station)+' · '+fdate(T)+'</span></div>'+demoBanner;
+  h+='<div class="grid kpis">'+
+   '<div class="kpi"><div class="l">Litres vendus aujourd’hui</div><div class="v">'+fmtL(sum(rj,r=>r.litres))+'</div><div class="s">'+new Set(rj.map(r=>r.poste)).size+' poste(s) relevé(s)</div></div>'+
+   '<div class="kpi"><div class="l">CA du jour</div><div class="v">'+fmtM(sum(rj,r=>r.montant))+'</div><div class="s">d’après les index</div></div>'+
+   '<div class="kpi"><div class="l">Litres du mois</div><div class="v">'+fmtL(sum(rm,r=>r.litres))+'</div></div>'+
+   '<div class="kpi"><div class="l">CA du mois</div><div class="v">'+fmtM(sum(rm,r=>r.montant))+'</div></div>'+
+   '<div class="kpi"><div class="l">Écart de caisse du jour</div><div class="v '+(sum(cj,x=>x.ecart)?'bad':'')+'">'+(cj.length?fsg(sum(cj,x=>x.ecart))+' MRU':'—')+'</div><div class="s">mois : '+(cm.length?fsg(sum(cm,x=>x.ecart))+' MRU':'—')+'</div></div>'+
+   '<div class="kpi"><div class="l">Clients en compte (dû)</div><div class="v">'+fmtM(impayes)+'</div><div class="s '+(ech?'bad':'')+'">dont échu : '+fmtM(ech)+'</div></div>'+
+   '<div class="kpi"><div class="l">Alertes</div><div class="v '+(nb?'bad':'')+'">'+al.length+'</div><div class="s">dont '+nb+' urgente(s)</div></div></div>';
+  h+='<div class="grid two"><div><div class="card"><div class="card-h"><h2>Stock par cuve</h2><a class="btn text sm" href="#/stocks">Détail</a></div>'+S.cuves.map(cuveCard).join('')+'</div>';
+  const days=[];for(let i=13;i>=0;i--)days.push(addDays(T,-i));
+  const vals=days.map(d=>sum(S.releves.filter(r=>r.date===d),r=>r.litres));const mx=Math.max(1,...vals);
+  h+='<div class="card"><div class="card-h"><h2>Litres vendus – 14 derniers jours</h2><span class="sub">le dernier jour est en cours</span></div><div class="chart"><svg viewBox="0 0 560 170" role="img" aria-label="Litres vendus par jour sur 14 jours">'+
+    days.map((d,i)=>{const hh=vals[i]/mx*120;return '<rect class="bar'+(d===T?' today':'')+'" x="'+(i*40+8)+'" y="'+(130-hh)+'" width="26" height="'+hh+'" rx="2"><title>'+fdate(d)+' : '+fmtL(vals[i])+'</title></rect><text x="'+(i*40+21)+'" y="146" text-anchor="middle">'+d.slice(8)+'/'+d.slice(5,7)+'</text>'+(vals[i]?'<text x="'+(i*40+21)+'" y="'+(125-hh)+'" text-anchor="middle">'+Math.round(vals[i]/100)/10+'k</text>':'')}).join('')+'</svg></div></div></div>';
+  h+='<div><div class="card"><div class="card-h"><h2>Alertes</h2></div>'+(al.length?'<ul class="alist">'+al.map(a=>'<li><span class="dot '+(a.l==='bad'?'bad':'')+'"></span><a href="'+a.go+'">'+esc(a.t)+'</a></li>').join('')+'</ul>':'<div class="empty">Aucune alerte.</div>')+'</div></div></div>';
+  // par produit / pompe
+  h+='<div class="grid eq" style="margin-top:16px"><div class="card"><div class="card-h"><h2>Ventes par produit</h2></div><div class="tw"><table class="rt"><thead><tr><th>Produit</th><th class="r">Litres jour</th><th class="r">CA jour</th><th class="r">Litres mois</th><th class="r">CA mois</th></tr></thead><tbody>'+
+    Object.keys(PROD).map(p=>{const a=rj.filter(r=>S.cuves.find(c=>c.id===r.cuve).prod===p),b=rm.filter(r=>S.cuves.find(c=>c.id===r.cuve).prod===p);return '<tr><td>'+PROD[p]+'</td><td class="r num">'+fmtN(sum(a,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(a,r=>r.montant))+'</td><td class="r num">'+fmtN(sum(b,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(b,r=>r.montant))+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>Total</td><td class="r num">'+fmtN(sum(rj,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(rj,r=>r.montant))+'</td><td class="r num">'+fmtN(sum(rm,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(rm,r=>r.montant))+'</td></tr></tfoot></table></div></div>';
+  h+='<div class="card"><div class="card-h"><h2>Ventes par pompe</h2></div><div class="tw"><table class="rt"><thead><tr><th>Pompe</th><th class="r">Litres jour</th><th class="r">CA jour</th><th class="r">Litres mois</th><th class="r">CA mois</th></tr></thead><tbody>'+
+    S.pompes.map(p=>{const a=rj.filter(r=>r.pompe===p.id),b=rm.filter(r=>r.pompe===p.id);return '<tr><td>'+esc(p.nom)+' <span class="muted small">'+PROD[cuveById(p.cuve).prod]+'</span></td><td class="r num">'+fmtN(sum(a,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(a,r=>r.montant))+'</td><td class="r num">'+fmtN(sum(b,r=>r.litres))+'</td><td class="r num">'+fmtN(sum(b,r=>r.montant))+'</td></tr>'}).join('')+'</tbody></table></div></div></div>';
+  // classements
+  const cl=[];
+  for(const po of POSTES){const a=rm.filter(r=>r.poste===po);const e=sum(S.caisses.filter(c=>c.date.slice(0,7)===M&&c.poste===po).map(caisseCalc),x=>x.ecart);cl.push({n:po,l:sum(a,r=>r.litres),m:sum(a,r=>r.montant),e:e})}
+  cl.sort((a,b)=>b.m-a.m);
+  const pm=S.pompistes.map(n=>{const a=rm.filter(r=>r.pompiste===n);const e=sum(S.caisses.filter(c=>c.date.slice(0,7)===M&&c.pompiste===n).map(caisseCalc),x=>x.ecart);return{n:n,l:sum(a,r=>r.litres),m:sum(a,r=>r.montant),e:e}}).filter(x=>x.l>0).sort((a,b)=>b.m-a.m);
+  const rowc=x=>'<tr><td>'+esc(x.n)+'</td><td class="r num">'+fmtN(x.l)+'</td><td class="r num">'+fmtN(x.m)+'</td><td class="r num '+(x.e?'bad':'')+'">'+fsg(x.e)+'</td></tr>';
+  const hc='<thead><tr><th>#</th><th class="r">Litres</th><th class="r">CA (MRU)</th><th class="r">Écart caisse</th></tr></thead>';
+  h+='<div class="grid eq" style="margin-top:16px"><div class="card"><div class="card-h"><h2>Classement des postes (mois)</h2></div><div class="tw"><table class="rt">'+hc.replace('#','Poste')+'<tbody>'+cl.map(rowc).join('')+'</tbody></table></div></div>'+
+    '<div class="card"><div class="card-h"><h2>Classement des pompistes (mois)</h2></div><div class="tw"><table class="rt">'+hc.replace('#','Pompiste')+'<tbody>'+pm.map(rowc).join('')+'</tbody></table></div></div></div>';
+  return h;
+}
+function viewStocks(tab){
+  const T=today();
+  let h='<div class="topbar"><h1>Stocks par cuve</h1><div class="btns"><button class="btn" data-act="recep" type="button">Nouvelle réception</button><button class="btn primary" data-act="jauge" type="button">Nouveau jaugeage</button></div></div>'+demoBanner+
+    seg('stocks',[['','Cuves'],['receptions','Réceptions'],['jaugeages','Jaugeages'],['ecarts','Écarts']],tab);
+  if(!tab){
+    h+='<div class="grid eq">'+S.cuves.map(c=>{
+      const s=theo(c.id,T,false);const lj=lastJauge(c.id);const i=lj?jInfo(lj):null;
+      return '<div class="card">'+cuveCard(c)+'<div class="tw" style="margin-top:10px"><table class="rt"><tbody>'+
+       '<tr><td>Stock théorique (jaugeage + réceptions − ventes)</td><td class="r num"><b>'+fmtL(s)+'</b></td></tr>'+
+       '<tr><td>Ventes du jour (relevés d’index)</td><td class="r num">'+fmtL(litresCuve(c.id,T,T))+'</td></tr>'+
+       '<tr><td>Dernier écart jaugé / théorique</td><td class="r num '+(i&&i.flag?'bad':'')+'">'+(i?fsg(i.ecart)+' L ('+fpct(i.pct)+')':'—')+'</td></tr></tbody></table></div>'+
+       '<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="recep" data-id="'+c.id+'" type="button">Réception</button><button class="btn sm" data-act="jauge" data-id="'+c.id+'" type="button">Jaugeage</button></div></div>'}).join('')+'</div>';
+  }else if(tab==='receptions'){
+    const l=S.recep.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
+    h+='<div class="card"><div class="tw"><table class="rt"><thead><tr><th>Date</th><th>N° BL</th><th>Cuve</th><th>Camion</th><th class="r">Commandé</th><th class="r">Livré</th><th class="r">Écart</th><th></th></tr></thead><tbody>'+
+     (l.length?l.map(r=>{const c=cuveById(r.cuve);const e=r.livre-r.cmd;return '<tr><td>'+fdate(r.date)+'</td><td>'+esc(r.bl)+'</td><td>'+esc(c.nom)+' <span class="muted small">'+PROD[c.prod]+'</span></td><td>'+esc(r.camion)+'</td><td class="r num">'+fmtN(r.cmd)+'</td><td class="r num">'+fmtN(r.livre)+'</td><td class="r num '+(e<0?'bad':'')+'">'+(e?fsg(e):'0')+'</td><td class="r"><a class="btn text sm" href="#/documents/recep/'+r.id+'">Bon A4</a>'+del('recep',r.id)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">Aucune réception.</td></tr>')+'</tbody></table></div></div>';
+  }else if(tab==='jaugeages'||tab==='ecarts'){
+    const l=S.jauges.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.cuve<b.cuve?-1:1));
+    const rows=(tab==='ecarts'?l.filter(j=>jInfo(j).flag):l).slice(0,60);
+    if(tab==='ecarts')h+='<div class="notice">Écarts hors tolérance (± '+String(S.cfg.tol).replace('.',',')+' %) : écart de stock à analyser par la station (causes possibles : évaporation, erreur de relevé ou de jaugeage, autre).</div>';
+    h+='<div class="card"><div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Cuve</th><th class="r">Théorique</th><th class="r">Jaugé</th><th class="r">Écart (L)</th><th class="r">Écart (%)</th><th>État</th><th></th></tr></thead><tbody>'+
+     (rows.length?rows.map(j=>{const i=jInfo(j),c=cuveById(j.cuve);return '<tr><td>'+fdate(j.date)+'</td><td>'+esc(c.nom)+' <span class="muted small">'+PROD[c.prod]+'</span></td><td class="r num">'+fmtN(i.theo)+'</td><td class="r num">'+fmtN(j.l)+'</td><td class="r num '+(i.flag?'bad':'')+'">'+fsg(i.ecart)+'</td><td class="r num '+(i.flag?'bad':'')+'">'+fpct(i.pct)+'</td><td>'+(i.flag?bdg(Math.abs(i.pct)>2?'bad':'warn','Hors tolérance'):bdg('ok','Dans la tolérance'))+(j.note?' <span class="muted small">'+esc(j.note)+'</span>':'')+'</td><td class="r"><a class="btn text sm" href="#/documents/jauge/'+j.id+'">Fiche A4</a>'+del('jauges',j.id)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">Aucun écart hors tolérance.</td></tr>')+'</tbody></table></div></div>';
+  }
+  return h;
+}
+function jourBar(){
+  const j=UI.jour;
+  return '<div class="filters"><div class="field"><label for="jour">Jour de travail</label><input class="inp" type="date" id="jour" max="'+today()+'" value="'+j+'"></div><div class="btns"><button class="btn sm" data-act="jprev" type="button">Jour précédent</button><button class="btn sm" data-act="jnext" type="button">Jour suivant</button><button class="btn sm" data-act="jtoday" type="button">Aujourd’hui</button></div>'+(isClosed(j)?'<span>'+bdg('ok','Journée clôturée')+'</span>':'')+'</div>';
+}
+function viewVentes(tab){
+  let h='<div class="topbar"><h1>Ventes par pompe</h1><div class="btns">'+(tab==='prix'?'<button class="btn primary" data-act="prix" type="button">Changer un prix</button>':'<button class="btn primary" data-act="releve" type="button">Nouveau relevé d’index</button>')+'</div></div>'+demoBanner+seg('ventes',[['','Relevés d’index'],['prix','Prix du jour']],tab);
+  if(tab==='prix'){
+    const T=today();
+    h+='<div class="notice warn">Les prix sont saisis par la station (aucun prix officiel n’est intégré). Les valeurs ci-dessous sont des exemples fictifs.</div><div class="grid eq">';
+    for(const p of Object.keys(PROD)){const x=prixDu(p,T);const hist=S.prix.filter(y=>y.prod===p).sort((a,b)=>a.date<b.date?1:-1);
+      h+='<div class="card"><div class="card-h"><h2>'+PROD[p]+'</h2><button class="btn sm" data-act="prix" data-id="'+p+'" type="button">Changer</button></div><div style="font-size:1.4rem">'+(x?fprix(x.prix):'<span class="bad">Non saisi</span>')+'</div><div class="muted small">'+(x?'en vigueur depuis le '+fdate(x.date):'')+'</div><div class="tw" style="margin-top:8px"><table class="rt"><thead><tr><th>À partir du</th><th class="r">Prix (MRU/L)</th></tr></thead><tbody>'+hist.map(y=>'<tr><td>'+fdate(y.date)+'</td><td class="r num">'+nf.format(y.prix)+'</td></tr>').join('')+'</tbody></table></div></div>'}
+    return h+'</div>';
+  }
+  h+=jourBar();
+  const rr=S.releves.filter(r=>r.date===UI.jour).sort((a,b)=>POSTES.indexOf(a.poste)-POSTES.indexOf(b.poste)||(a.pompe<b.pompe?-1:1));
+  h+='<div class="card"><div class="tw"><table class="rt"><thead><tr><th>Poste</th><th>Pompiste</th><th>Pompe</th><th>Produit</th><th class="r">Index début</th><th class="r">Index fin</th><th class="r">Litres</th><th class="r">Prix</th><th class="r">Montant (MRU)</th><th></th></tr></thead><tbody>'+
+   (rr.length?rr.map(r=>{const pn=prevReading(r.pompe,r.date,r.poste,r.id).prev;const jump=pn&&pn.idxF!==r.idxD;return '<tr><td>'+r.poste+'</td><td>'+esc(r.pompiste)+'</td><td>'+esc(pompeById(r.pompe).nom)+'</td><td>'+PROD[cuveById(r.cuve).prod]+'</td><td class="r num">'+fmtN(r.idxD)+'</td><td class="r num">'+fmtN(r.idxF)+'</td><td class="r num"><b>'+fmtN(r.litres)+'</b></td><td class="r num">'+nf.format(r.prix)+'</td><td class="r num">'+fmtN(r.montant)+'</td><td class="r">'+(jump?bdg('warn','Saut d’index'):'')+del('releves',r.id)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="empty">Aucun relevé pour ce jour.</td></tr>')+'</tbody>'+
+   (rr.length?'<tfoot><tr><td colspan="6">Total du jour</td><td class="r num">'+fmtN(sum(rr,r=>r.litres))+'</td><td></td><td class="r num">'+fmtN(sum(rr,r=>r.montant))+'</td><td></td></tr></tfoot>':'')+'</table></div></div>';
+  return h;
+}
+function viewCaisse(tab){
+  let h='<div class="topbar"><h1>Caisse</h1></div>'+demoBanner+seg('caisse',[['','Postes'],['comptes','Clients en compte'],['depenses','Dépenses et versements'],['cloture','Clôture journalière']],tab);
+  if(!tab){
+    h+=jourBar()+'<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="caisse" type="button">Saisir la caisse d’un poste</button></div>';
+    const gs=[];const seen={};
+    S.releves.filter(r=>r.date===UI.jour).forEach(r=>{const k=r.poste+'|'+r.pompiste;if(!seen[k]){seen[k]=1;gs.push({poste:r.poste,pompiste:r.pompiste})}});
+    gs.sort((a,b)=>POSTES.indexOf(a.poste)-POSTES.indexOf(b.poste)||(a.pompiste<b.pompiste?-1:1));
+    let tot={a:0,e:0,c:0,m:0,b:0,r:0,x:0};
+    h+='<div class="card"><div class="tw"><table class="rt"><thead><tr><th>Poste</th><th>Pompiste</th><th class="r">Attendu (index)</th><th class="r">Espèces</th><th class="r">Carte</th><th class="r">Mobile</th><th class="r">Bons en compte</th><th class="r">Remis</th><th class="r">Écart</th><th></th></tr></thead><tbody>'+
+     (gs.length?gs.map(g=>{const c=S.caisses.find(x=>x.date===UI.jour&&x.poste===g.poste&&x.pompiste===g.pompiste);const q=grp(UI.jour,g.poste,g.pompiste);
+       if(!c)return '<tr><td>'+g.poste+'</td><td>'+esc(g.pompiste)+'</td><td class="r num">'+fmtN(q.attendu)+'</td><td colspan="6">'+bdg('warn','Caisse non saisie')+'</td><td class="r"><button class="btn sm" data-act="caisse" data-poste="'+g.poste+'" data-pm="'+esc(g.pompiste)+'" type="button">Saisir</button></td></tr>';
+       const x=caisseCalc(c);tot.a+=x.attendu;tot.e+=c.esp;tot.c+=c.carte;tot.m+=c.mobile;tot.b+=x.bons;tot.r+=x.remis;tot.x+=x.ecart;
+       return '<tr><td>'+g.poste+'</td><td>'+esc(g.pompiste)+'</td><td class="r num">'+fmtN(x.attendu)+'</td><td class="r num">'+fmtN(c.esp)+'</td><td class="r num">'+fmtN(c.carte)+'</td><td class="r num">'+fmtN(c.mobile)+'</td><td class="r num">'+fmtN(x.bons)+'</td><td class="r num">'+fmtN(x.remis)+'</td><td class="r num '+(x.ecart?'bad':'')+'"><b>'+fsg(x.ecart)+'</b></td><td class="r"><a class="btn text sm" href="#/documents/poste/'+UI.jour+'/'+g.poste+'">Rapport A4</a>'+del('caisses',c.id)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="empty">Aucune vente ce jour : saisissez d’abord les index dans Ventes.</td></tr>')+'</tbody>'+
+     (gs.length?'<tfoot><tr><td colspan="2">Total (postes saisis)</td><td class="r num">'+fmtN(tot.a)+'</td><td class="r num">'+fmtN(tot.e)+'</td><td class="r num">'+fmtN(tot.c)+'</td><td class="r num">'+fmtN(tot.m)+'</td><td class="r num">'+fmtN(tot.b)+'</td><td class="r num">'+fmtN(tot.r)+'</td><td class="r num '+(tot.x?'bad':'')+'">'+fsg(tot.x)+'</td><td></td></tr></tfoot>':'')+'</table></div></div>'+
+     '<p class="muted small">Écart = remis − attendu : négatif = manque en caisse, positif = excédent. Simple constat : aucune retenue n’est calculée ni appliquée automatiquement. Les modes de paiement sont génériques (aucune connexion à un opérateur).</p>';
+  }else if(tab==='comptes'){
+    h+='<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="bon" type="button">Nouveau bon carburant</button><button class="btn" data-act="regl" type="button">Enregistrer un règlement</button><button class="btn" data-act="client" type="button">Nouveau client</button></div>';
+    h+='<div class="card"><div class="card-h"><h2>Clients en compte</h2></div><div class="tw"><table class="rt"><thead><tr><th>Client</th><th class="r">Plafond</th><th class="r">Solde dû</th><th class="r">Dont échu</th><th>Utilisation</th><th></th></tr></thead><tbody>'+
+     S.clients.map(c=>{const so=soldeClient(c.id),e=echu(c.id),pc=Math.round(so/c.plafond*100);return '<tr><td>'+esc(c.nom)+' <span class="muted small">délai '+c.delai+' j</span></td><td class="r num">'+fmtN(c.plafond)+'</td><td class="r num"><b>'+fmtN(so)+'</b></td><td class="r num '+(e?'bad':'')+'">'+fmtN(e)+'</td><td style="min-width:120px"><div class="bar-bg"><div class="bar-fg '+(pc>=90?'warn':'')+'" style="width:'+Math.min(100,pc)+'%"></div></div><span class="small muted">'+pc+' %</span></td><td class="r"><a class="btn text sm" href="#/documents/client/'+c.id+'">Relevé A4</a><button class="btn text sm" data-act="regl" data-id="'+c.id+'" type="button">Règlement</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+    const bl=S.bons.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,25);
+    h+='<div class="card"><div class="card-h"><h2>Derniers bons carburant</h2></div><div class="tw"><table class="rt"><thead><tr><th>Date</th><th>N° bon</th><th>Client</th><th>Poste</th><th>Produit</th><th class="r">Litres</th><th class="r">Montant</th><th></th></tr></thead><tbody>'+
+     bl.map(b=>'<tr><td>'+fdate(b.date)+'</td><td>'+esc(b.ref)+'</td><td>'+esc(clientById(b.client).nom)+'</td><td>'+b.poste+' · '+esc(b.pompiste)+'</td><td>'+PROD[b.prod]+'</td><td class="r num">'+fmtN(b.litres)+'</td><td class="r num">'+fmtN(b.montant)+'</td><td class="r">'+del('bons',b.id)+'</td></tr>').join('')+(bl.length?'':'<tr><td colspan="8" class="empty">Aucun bon.</td></tr>')+'</tbody></table></div></div>';
+    const rl=S.regl.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15);
+    h+='<div class="card"><div class="card-h"><h2>Règlements reçus</h2></div><div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Client</th><th>Mode</th><th>Référence</th><th class="r">Montant</th><th></th></tr></thead><tbody>'+
+     rl.map(r=>'<tr><td>'+fdate(r.date)+'</td><td>'+esc(clientById(r.client).nom)+'</td><td>'+esc(r.mode)+'</td><td>'+esc(r.ref)+'</td><td class="r num">'+fmtN(r.montant)+'</td><td class="r">'+del('regl',r.id)+'</td></tr>').join('')+(rl.length?'':'<tr><td colspan="6" class="empty">Aucun règlement.</td></tr>')+'</tbody></table></div></div>';
+  }else if(tab==='depenses'){
+    h+=jourBar()+'<div class="btns" style="margin-bottom:12px"><button class="btn primary" data-act="dep" type="button">Nouvelle dépense</button><button class="btn" data-act="vers" type="button">Versement en banque</button></div>';
+    const c=cashDay(UI.jour);
+    h+='<div class="notice">Espèces disponibles en caisse ce jour : <b>'+fmtM(c.attendu)+'</b> (report '+fmtN(c.rep)+' + espèces des postes '+fmtN(c.esp+c.rg)+' − dépenses '+fmtN(c.dep)+' − versements '+fmtN(c.vers)+').</div>';
+    h+='<div class="grid eq"><div class="card"><div class="card-h"><h2>Dépenses de caisse</h2></div><div class="tw"><table class="rt"><thead><tr><th>Libellé</th><th class="r">Montant</th><th></th></tr></thead><tbody>'+
+     S.dep.filter(x=>x.date===UI.jour).map(x=>'<tr><td>'+esc(x.libelle)+'</td><td class="r num">'+fmtN(x.montant)+'</td><td class="r">'+del('dep',x.id)+'</td></tr>').join('')+(c.dep?'':'<tr><td colspan="3" class="empty">Aucune dépense.</td></tr>')+'</tbody></table></div></div>'+
+     '<div class="card"><div class="card-h"><h2>Versements en banque</h2></div><div class="tw"><table class="rt"><thead><tr><th>Bordereau</th><th class="r">Montant</th><th></th></tr></thead><tbody>'+
+     S.vers.filter(x=>x.date===UI.jour).map(x=>'<tr><td>'+esc(x.ref)+'</td><td class="r num">'+fmtN(x.montant)+'</td><td class="r">'+del('vers',x.id)+'</td></tr>').join('')+(c.vers?'':'<tr><td colspan="3" class="empty">Aucun versement.</td></tr>')+'</tbody></table></div></div></div>';
+  }else if(tab==='cloture'){
+    h+=jourBar();const d=UI.jour,c=cashDay(d),cl=S.clot.find(x=>x.date===d);
+    h+='<div class="card"><div class="card-h"><h2>Journée du '+fdate(d)+'</h2><span>'+(cl?bdg('ok','Clôturée'):bdg('warn','Ouverte'))+'</span></div><div class="tw"><table class="rt"><tbody>'+
+     '<tr><td>Report de la veille (espèces comptées à la dernière clôture)</td><td class="r num">'+fmtN(c.rep)+'</td></tr><tr><td>+ Espèces remises par les postes</td><td class="r num">'+fmtN(c.esp)+'</td></tr><tr><td>+ Règlements clients en espèces</td><td class="r num">'+fmtN(c.rg)+'</td></tr><tr><td>− Dépenses de caisse</td><td class="r num">'+fmtN(c.dep)+'</td></tr><tr><td>− Versements en banque</td><td class="r num">'+fmtN(c.vers)+'</td></tr></tbody><tfoot><tr><td>Espèces attendues en caisse</td><td class="r num">'+fmtN(c.attendu)+'</td></tr></tfoot></table></div>'+
+     (cl?'<div class="notice" style="margin-top:12px">Compté : <b>'+fmtM(cl.compte)+'</b> · écart <b class="'+(cl.ecart?'bad':'')+'">'+fsg(cl.ecart)+' MRU</b>'+(cl.note?' · '+esc(cl.note):'')+'</div><div class="btns"><a class="btn" href="#/documents/jour/'+d+'">Rapport journalier A4</a><button class="btn danger" data-act="rouvrir" data-d="'+d+'" type="button">Rouvrir la journée</button></div>':'<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="cloture" data-d="'+d+'" type="button">Clôturer la journée</button></div>')+'</div>';
+    h+='<div class="card"><div class="card-h"><h2>Dernières clôtures</h2></div><div class="tw"><table class="rt"><thead><tr><th>Date</th><th class="r">Attendu</th><th class="r">Compté</th><th class="r">Écart</th><th>Remarque</th></tr></thead><tbody>'+
+     S.clot.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(x=>'<tr><td>'+fdate(x.date)+'</td><td class="r num">'+fmtN(x.attendu)+'</td><td class="r num">'+fmtN(x.compte)+'</td><td class="r num '+(x.ecart?'bad':'')+'">'+fsg(x.ecart)+'</td><td>'+esc(x.note)+'</td></tr>').join('')+'</tbody></table></div></div>';
+  }
+  return h;
+}
+
+/* ---------- documents A4 ---------- */
+const DOCS=[['poste','Rapport de poste'],['jour','Rapport journalier'],['recep','Bon de réception'],['jauge','Fiche de jaugeage'],['client','Relevé client en compte'],['stocks','État des stocks']];
+function tvaIncl(rr){return Math.round(sum(rr,r=>{const t=S.tva[cuveById(r.cuve).prod]||0;return r.montant*t/(100+t)}))}
+function sheetHead(t,sub){return '<div class="hd"><div><h2>'+esc(t)+'</h2><div>'+esc(S.cfg.station)+'</div><div>'+esc(sub||'')+'</div></div><div class="fict">DÉMO — DONNÉES FICTIVES</div></div>'}
+function sheetFoot(){return '<div class="ft">Document généré par la démo Integra Solutions le '+fdate(today())+'. Données fictives, sans valeur comptable, fiscale ni légale. Prix saisis par l’utilisateur.</div>'}
+function sigs(a,b,c){return '<div class="sig"><div>'+a+'</div><div>'+b+'</div><div>'+c+'</div></div>'}
+function docPoste(d,po){
+  const rr=S.releves.filter(r=>r.date===d&&r.poste===po).sort((a,b)=>a.pompe<b.pompe?-1:1);
+  let h=sheetHead('Rapport de poste','Poste '+po+' ('+POSTE_H[po]+') · '+fdate(d));
+  if(!rr.length)return h+'<p>Aucun relevé pour ce poste.</p>'+sheetFoot();
+  h+='<h3>Index des pompes</h3><div class="scroll"><table><thead><tr><th>Pompe</th><th>Produit</th><th>Pompiste</th><th class="r">Index début</th><th class="r">Index fin</th><th class="r">Litres</th><th class="r">Prix</th><th class="r">Montant</th></tr></thead><tbody>'+
+   rr.map(r=>'<tr><td>'+esc(pompeById(r.pompe).nom)+'</td><td>'+PROD[cuveById(r.cuve).prod]+'</td><td>'+esc(r.pompiste)+'</td><td class="r">'+fmtN(r.idxD)+'</td><td class="r">'+fmtN(r.idxF)+'</td><td class="r">'+fmtN(r.litres)+'</td><td class="r">'+nf.format(r.prix)+'</td><td class="r">'+fmtN(r.montant)+'</td></tr>').join('')+
+   '<tr class="tot"><td colspan="5">Total</td><td class="r">'+fmtN(sum(rr,r=>r.litres))+'</td><td></td><td class="r">'+fmtN(sum(rr,r=>r.montant))+'</td></tr></tbody></table></div>';
+  const ps=[...new Set(rr.map(r=>r.pompiste))];
+  h+='<h3>Caisse par pompiste (MRU)</h3><div class="scroll"><table><thead><tr><th>Pompiste</th><th class="r">Attendu</th><th class="r">Espèces</th><th class="r">Carte</th><th class="r">Mobile</th><th class="r">Bons compte</th><th class="r">Remis</th><th class="r">Écart</th></tr></thead><tbody>'+
+   ps.map(p=>{const c=S.caisses.find(x=>x.date===d&&x.poste===po&&x.pompiste===p);const g=grp(d,po,p);if(!c)return '<tr><td>'+esc(p)+'</td><td class="r">'+fmtN(g.attendu)+'</td><td colspan="6">Caisse non saisie</td></tr>';const x=caisseCalc(c);return '<tr><td>'+esc(p)+'</td><td class="r">'+fmtN(x.attendu)+'</td><td class="r">'+fmtN(c.esp)+'</td><td class="r">'+fmtN(c.carte)+'</td><td class="r">'+fmtN(c.mobile)+'</td><td class="r">'+fmtN(x.bons)+'</td><td class="r">'+fmtN(x.remis)+'</td><td class="r">'+fsg(x.ecart)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="sm">Écart = remis − attendu (négatif : manque). Constat seulement, sans retenue automatique.</p>'+sigs('Pompiste','Chef de station','Caissier')+sheetFoot();
+  return h;
+}
+function docJour(d){
+  const rr=S.releves.filter(r=>r.date===d);const c=cashDay(d),cl=S.clot.find(x=>x.date===d);
+  let h=sheetHead('Rapport journalier de la station',fdate(d)+(cl?' · journée clôturée':' · journée non clôturée'));
+  h+='<h3>Ventes par produit</h3><table><thead><tr><th>Produit</th><th class="r">Litres</th><th class="r">Montant (MRU)</th></tr></thead><tbody>'+Object.keys(PROD).map(p=>{const a=rr.filter(r=>cuveById(r.cuve).prod===p);return '<tr><td>'+PROD[p]+'</td><td class="r">'+fmtN(sum(a,r=>r.litres))+'</td><td class="r">'+fmtN(sum(a,r=>r.montant))+'</td></tr>'}).join('')+'<tr class="tot"><td>Total</td><td class="r">'+fmtN(sum(rr,r=>r.litres))+'</td><td class="r">'+fmtN(sum(rr,r=>r.montant))+'</td></tr></tbody></table><p class="sm">Prix saisis par la station. Dont TVA incluse selon le taux saisi par produit (0 % par défaut, à confirmer par la station) : '+fmtN(tvaIncl(rr))+' MRU.</p>';
+  h+='<h3>Ventes par pompe</h3><table><thead><tr><th>Pompe</th><th class="r">Litres</th><th class="r">Montant (MRU)</th></tr></thead><tbody>'+S.pompes.map(p=>{const a=rr.filter(r=>r.pompe===p.id);return '<tr><td>'+esc(p.nom)+'</td><td class="r">'+fmtN(sum(a,r=>r.litres))+'</td><td class="r">'+fmtN(sum(a,r=>r.montant))+'</td></tr>'}).join('')+'</tbody></table>';
+  const cs=S.caisses.filter(x=>x.date===d).map(caisseCalc);
+  h+='<h3>Caisse</h3><table><tbody><tr><td>Ventes attendues (index)</td><td class="r">'+fmtN(sum(cs,x=>x.attendu))+'</td></tr><tr><td>Remis (espèces, carte, mobile, bons en compte)</td><td class="r">'+fmtN(sum(cs,x=>x.remis))+'</td></tr><tr><td>Écart des postes</td><td class="r">'+fsg(sum(cs,x=>x.ecart))+'</td></tr><tr><td>Report de la veille</td><td class="r">'+fmtN(c.rep)+'</td></tr><tr><td>+ Espèces des postes et règlements espèces</td><td class="r">'+fmtN(c.esp+c.rg)+'</td></tr><tr><td>− Dépenses de caisse</td><td class="r">'+fmtN(c.dep)+'</td></tr><tr><td>− Versements en banque</td><td class="r">'+fmtN(c.vers)+'</td></tr><tr class="tot"><td>Espèces attendues en caisse</td><td class="r">'+fmtN(c.attendu)+'</td></tr>'+(cl?'<tr><td>Espèces comptées</td><td class="r">'+fmtN(cl.compte)+'</td></tr><tr><td>Écart de clôture</td><td class="r">'+fsg(cl.ecart)+(cl.note?' ('+esc(cl.note)+')':'')+'</td></tr>':'')+'</tbody></table>';
+  h+='<h3>Stocks en fin de journée</h3><table><thead><tr><th>Cuve</th><th class="r">Ventes (L)</th><th class="r">Théorique (L)</th><th class="r">Jaugé (L)</th><th class="r">Écart (L)</th></tr></thead><tbody>'+S.cuves.map(k=>{const j=S.jauges.find(x=>x.cuve===k.id&&x.date===d);const i=j?jInfo(j):null;return '<tr><td>'+esc(k.nom)+' – '+PROD[k.prod]+'</td><td class="r">'+fmtN(litresCuve(k.id,d,d))+'</td><td class="r">'+fmtN(theo(k.id,d,true))+'</td><td class="r">'+(j?fmtN(j.l):'—')+'</td><td class="r">'+(i?fsg(i.ecart):'—')+'</td></tr>'}).join('')+'</tbody></table>';
+  return h+sigs('Chef de station','Gérant','Contrôle')+sheetFoot();
+}
+function docRecep(id){
+  const r=byId(S.recep,id);if(!r)return '<p>Réception introuvable.</p>';const c=cuveById(r.cuve);
+  const apres=theo(c.id,r.date,false),avant=apres-r.livre;
+  return sheetHead('Bon de réception de carburant','N° '+r.bl+' · '+fdate(r.date))+'<div class="kv"><div><span>Cuve : </span>'+esc(c.nom)+'</div><div><span>Produit : </span>'+PROD[c.prod]+'</div><div><span>Camion-citerne : </span>'+esc(r.camion)+'</div><div><span>Date : </span>'+fdate(r.date)+'</div></div>'+
+   '<table><tbody><tr><td>Quantité commandée</td><td class="r">'+fmtL(r.cmd)+'</td></tr><tr><td>Quantité livrée</td><td class="r">'+fmtL(r.livre)+'</td></tr><tr class="tot"><td>Écart livré − commandé</td><td class="r">'+fsg(r.livre-r.cmd)+' L</td></tr><tr><td>Stock théorique avant réception (fin de journée, hors réception)</td><td class="r">'+fmtL(avant)+'</td></tr><tr><td>Stock théorique après réception (fin de journée)</td><td class="r">'+fmtL(apres)+'</td></tr><tr><td>Capacité de la cuve</td><td class="r">'+fmtL(c.cap)+'</td></tr></tbody></table>'+(r.note?'<p>Remarque : '+esc(r.note)+'</p>':'')+sigs('Chauffeur','Réceptionnaire','Chef de station')+sheetFoot();
+}
+function docJauge(id){
+  const j=byId(S.jauges,id);if(!j)return '<p>Jaugeage introuvable.</p>';const c=cuveById(j.cuve),i=jInfo(j);
+  return sheetHead('Fiche de jaugeage','Cuve '+c.nom+' · '+fdate(j.date))+'<div class="kv"><div><span>Cuve : </span>'+esc(c.nom)+'</div><div><span>Produit : </span>'+PROD[c.prod]+'</div><div><span>Capacité : </span>'+fmtL(c.cap)+'</div><div><span>Opérateur : </span>'+esc(j.par)+'</div></div>'+
+   '<table><tbody><tr><td>Stock théorique (dernier jaugeage + réceptions − ventes)</td><td class="r">'+fmtL(i.theo)+'</td></tr><tr><td>Stock jaugé</td><td class="r">'+fmtL(j.l)+'</td></tr><tr class="tot"><td>Écart jaugé − théorique</td><td class="r">'+fsg(i.ecart)+' L ('+fpct(i.pct)+')</td></tr><tr><td>Tolérance</td><td class="r">± '+String(S.cfg.tol).replace('.',',')+' %</td></tr><tr><td>Conclusion</td><td class="r">'+(i.flag?'Hors tolérance : écart de stock à analyser':'Dans la tolérance')+'</td></tr></tbody></table>'+(j.note?'<p>Remarque : '+esc(j.note)+'</p>':'')+sigs('Opérateur','Chef de station','Gérant')+sheetFoot();
+}
+function docClient(id,from,to){
+  const c=clientById(id);if(!c)return '<p>Client introuvable.</p>';
+  const ob=sum(S.bons.filter(b=>b.client===id&&b.date<from),b=>b.montant)-sum(S.regl.filter(r=>r.client===id&&r.date<from),r=>r.montant);
+  const ev=[];S.bons.filter(b=>b.client===id&&b.date>=from&&b.date<=to).forEach(b=>ev.push({d:b.date,t:'Bon '+b.ref+' – '+PROD[b.prod]+' '+fmtN(b.litres)+' L',db:b.montant,cr:0}));
+  S.regl.filter(r=>r.client===id&&r.date>=from&&r.date<=to).forEach(r=>ev.push({d:r.date,t:'Règlement '+r.mode+(r.ref?' '+r.ref:''),db:0,cr:r.montant}));
+  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.db?-1:1));let s=ob;
+  return sheetHead('Relevé client en compte','Période du '+fdate(from)+' au '+fdate(to))+'<div class="kv"><div><span>Client : </span>'+esc(c.nom)+'</div><div><span>Plafond : </span>'+fmtM(c.plafond)+'</div><div><span>Délai de paiement : </span>'+c.delai+' jours</div><div><span>Échu à ce jour : </span>'+fmtM(echu(id))+'</div></div>'+
+   '<div class="scroll"><table><thead><tr><th>Date</th><th>Opération</th><th class="r">Débit</th><th class="r">Crédit</th><th class="r">Solde</th></tr></thead><tbody><tr><td>'+fdate(from)+'</td><td>Solde d’ouverture</td><td></td><td></td><td class="r">'+fmtN(ob)+'</td></tr>'+
+   ev.map(e=>{s+=e.db-e.cr;return '<tr><td>'+fdate(e.d)+'</td><td>'+esc(e.t)+'</td><td class="r">'+(e.db?fmtN(e.db):'')+'</td><td class="r">'+(e.cr?fmtN(e.cr):'')+'</td><td class="r">'+fmtN(s)+'</td></tr>'}).join('')+'<tr class="tot"><td colspan="2">Solde au '+fdate(to)+'</td><td class="r">'+fmtN(sum(ev,e=>e.db))+'</td><td class="r">'+fmtN(sum(ev,e=>e.cr))+'</td><td class="r">'+fmtN(s)+'</td></tr></tbody></table></div><p class="sm">Montants en MRU. Document de suivi, ce n’est pas une facture.</p>'+sigs('Client (visa)','Station','')+sheetFoot();
+}
+function docStocks(d){
+  return sheetHead('État des stocks','Situation au '+fdate(d)+' (fin de journée)')+'<table><thead><tr><th>Cuve</th><th>Produit</th><th class="r">Capacité</th><th class="r">Seuil</th><th class="r">Stock théorique</th><th class="r">Remplissage</th><th>Alerte</th></tr></thead><tbody>'+
+   S.cuves.map(c=>{const s=theo(c.id,d,false);return '<tr><td>'+esc(c.nom)+'</td><td>'+PROD[c.prod]+'</td><td class="r">'+fmtN(c.cap)+'</td><td class="r">'+fmtN(c.seuil)+'</td><td class="r">'+fmtN(s)+'</td><td class="r">'+Math.round(Math.max(0,s)/c.cap*100)+' %</td><td>'+(s<=c.seuil?'Sous le seuil':'—')+'</td></tr>'}).join('')+'</tbody></table>'+sigs('Chef de station','Gérant','')+sheetFoot();
+}
+function viewDocs(parts){
+  const type=parts[1]||'poste';const T=today();
+  const P=UI.doc||(UI.doc={});
+  if(parts[2]){if(type==='poste'){P.date=parts[2];P.poste=parts[3]||'Matin'}else if(type==='jour'||type==='stocks')P.date=parts[2];else if(type==='recep')P.recep=parts[2];else if(type==='jauge')P.jauge=parts[2];else if(type==='client')P.client=parts[2]}
+  const lastDay=[...S.releves.map(r=>r.date)].sort().pop()||T;
+  P.date=P.date||lastDay;P.poste=P.poste||'Matin';
+  P.recep=P.recep||(S.recep.slice().sort((a,b)=>a.date<b.date?1:-1)[0]||{}).id;
+  P.jauge=P.jauge||(S.jauges.slice().sort((a,b)=>a.date<b.date?1:-1)[0]||{}).id;
+  P.client=P.client||S.clients[0].id;P.from=P.from||T.slice(0,8)+'01';P.to=P.to||T;
+  let ctl='<div class="filters"><div class="field"><label for="dtype">Document</label><select class="inp" id="dtype">'+opt(DOCS,type)+'</select></div>';
+  if(type==='poste')ctl+='<div class="field"><label for="dp_date">Date</label><input class="inp" type="date" id="dp_date" data-dp="date" max="'+T+'" value="'+P.date+'"></div><div class="field"><label for="dp_poste">Poste</label><select class="inp" id="dp_poste" data-dp="poste">'+opt(POSTES.map(p=>[p,p]),P.poste)+'</select></div>';
+  if(type==='jour'||type==='stocks')ctl+='<div class="field"><label for="dp_date">Date</label><input class="inp" type="date" id="dp_date" data-dp="date" max="'+T+'" value="'+P.date+'"></div>';
+  if(type==='recep')ctl+='<div class="field"><label for="dp_recep">Réception</label><select class="inp" id="dp_recep" data-dp="recep">'+opt(S.recep.slice().sort((a,b)=>a.date<b.date?1:-1).map(r=>[r.id,fdate(r.date)+' – '+r.bl]),P.recep)+'</select></div>';
+  if(type==='jauge')ctl+='<div class="field"><label for="dp_jauge">Jaugeage</label><select class="inp" id="dp_jauge" data-dp="jauge">'+opt(S.jauges.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.cuve<b.cuve?-1:1)).slice(0,60).map(j=>[j.id,fdate(j.date)+' – '+cuveById(j.cuve).nom]),P.jauge)+'</select></div>';
+  if(type==='client')ctl+='<div class="field"><label for="dp_client">Client</label><select class="inp" id="dp_client" data-dp="client">'+opt(S.clients.map(c=>[c.id,c.nom]),P.client)+'</select></div><div class="field"><label for="dp_from">Du</label><input class="inp" type="date" id="dp_from" data-dp="from" value="'+P.from+'"></div><div class="field"><label for="dp_to">Au</label><input class="inp" type="date" id="dp_to" data-dp="to" max="'+T+'" value="'+P.to+'"></div>';
+  ctl+='<div class="field"><label>&nbsp;</label><button class="btn primary" data-act="print" type="button">Imprimer / enregistrer en PDF</button></div></div>';
+  let body='';
+  if(type==='poste')body=docPoste(P.date,P.poste);
+  else if(type==='jour')body=docJour(P.date);
+  else if(type==='recep')body=P.recep?docRecep(P.recep):'<p>Aucune réception.</p>';
+  else if(type==='jauge')body=P.jauge?docJauge(P.jauge):'<p>Aucun jaugeage.</p>';
+  else if(type==='client')body=P.from>P.to?'<p class="bad">La date de début est postérieure à la date de fin.</p>':docClient(P.client,P.from,P.to);
+  else body=docStocks(P.date);
+  return '<div class="topbar"><h1>Documents A4</h1></div>'+demoBanner+ctl+'<div class="sheet" id="sheet">'+body+'</div>';
+}
+function prepPrint(){const s=$('#sheet');if(!s)return false;$('#printRoot').innerHTML='<div class="sheet">'+s.innerHTML+'</div>';return true}
+
+/* ---------- paramètres ---------- */
+function viewParams(){
+  const c=S.cfg;
+  let h='<div class="topbar"><h1>Paramètres</h1></div>'+demoBanner+
+   '<div class="card"><div class="card-h"><h2>Station</h2><button class="btn sm" data-act="cfg" type="button">Modifier</button></div><div>'+esc(c.station)+'</div><div class="muted small">Tolérance d’écart de jaugeage : '+String(c.tol).replace('.',',')+' %</div></div>'+
+   '<div class="card"><div class="card-h"><h2>TVA par produit</h2><button class="btn sm" data-act="tva" type="button">Modifier</button></div><div>'+Object.keys(PROD).map(p=>PROD[p]+' : '+String(S.tva[p]).replace('.',',')+' %').join(' · ')+'</div><p class="muted small" style="margin:6px 0 0">Taux saisi par la station (0 % par défaut, à confirmer avec son comptable). Les prix sont saisis tels qu’affichés ; la TVA incluse n’est qu’une information, l’outil ne calcule aucune déclaration.</p></div>'+
+   '<div class="card"><div class="card-h"><h2>Cuves</h2><button class="btn sm" data-act="cuve" type="button">Ajouter une cuve</button></div><div class="tw"><table class="rt"><thead><tr><th>Cuve</th><th>Produit</th><th class="r">Capacité</th><th class="r">Seuil d’alerte</th></tr></thead><tbody>'+S.cuves.map(k=>'<tr><td>'+esc(k.nom)+'</td><td>'+PROD[k.prod]+'</td><td class="r num">'+fmtN(k.cap)+'</td><td class="r num">'+fmtN(k.seuil)+'</td></tr>').join('')+'</tbody></table></div></div>'+
+   '<div class="card"><div class="card-h"><h2>Pompes</h2><button class="btn sm" data-act="pompe" type="button">Ajouter une pompe</button></div><div class="tw"><table class="rt"><thead><tr><th>Pompe</th><th>Cuve alimentée</th><th>Produit</th></tr></thead><tbody>'+S.pompes.map(p=>'<tr><td>'+esc(p.nom)+'</td><td>'+esc(cuveById(p.cuve).nom)+'</td><td>'+PROD[cuveById(p.cuve).prod]+'</td></tr>').join('')+'</tbody></table></div></div>'+
+   '<div class="card"><div class="card-h"><h2>Pompistes</h2><button class="btn sm" data-act="pompiste" type="button">Ajouter</button></div><div>'+S.pompistes.map(esc).join(' · ')+'</div></div>'+
+   '<div class="card"><div class="card-h"><h2>Données de démonstration</h2></div><p class="muted small" style="margin-top:0">Les données sont enregistrées dans ce navigateur uniquement (localStorage).'+(memOnly?' <b class="bad">Stockage du navigateur indisponible : les données ne seront pas conservées.</b>':'')+'</p><button class="btn danger" data-act="reset" type="button">Réinitialiser les données de démo</button></div>';
+  return h;
+}
+
+/* ---------- routeur et actions ---------- */
+function render(){
+  if(!S){return}
+  const parts=(location.hash.replace(/^#\/?/,'')||'').split('/');const v=parts[0]||'';
+  if(!UI.jour)UI.jour=today();
+  let h;
+  if(v==='stocks')h=viewStocks(parts[1]);
+  else if(v==='ventes')h=viewVentes(parts[1]);
+  else if(v==='caisse')h=viewCaisse(parts[1]);
+  else if(v==='documents')h=viewDocs(parts);
+  else if(v==='params')h=viewParams();
+  else h=viewDash();
+  const nb=alerts().filter(a=>a.l==='bad').length;
+  const nav=NAV.map(n=>'<a href="#/'+n[0]+'" class="'+(n[0]===v?'active':'')+'" '+(n[0]===v?'aria-current="page"':'')+'>'+ico(n[2])+'<span>'+n[1]+'</span>'+(n[0]===''&&nb?'<span class="cnt" aria-label="'+nb+' alertes urgentes">'+nb+'</span>':'')+'</a>').join('');
+  $('#nav').innerHTML=nav;$('#bnav').innerHTML=nav;
+  $('#stName').textContent=S.cfg.station;
+  $('#view').innerHTML=h;
+}
+const ACT={
+  reset(){if(confirm('Réinitialiser toutes les données de démo ? Vos saisies seront perdues.'))resetAll()},
+  mclose(){closeForm()},
+  mbg(d,t,e){if(e.target===t)closeForm()},
+  releve(){formReleve()},prix(d){formPrix(d.id)},recep(d){formRecep(d.id)},jauge(d){formJauge(d.id)},
+  caisse(d){formCaisse(d.poste?{date:UI.jour,poste:d.poste,pompiste:d.pm}:null)},
+  bon(){formBon()},regl(d){formRegl(d.id)},client(){formClient()},dep(){formDep('dep')},vers(){formDep('vers')},
+  cloture(d){formCloture(d.d)},cuve(){formCuve()},pompe(){formPompe()},pompiste(){formPompiste()},cfg(){formCfg2()},tva(){formTva()},
+  rouvrir(d){
+    const later=S.clot.some(c=>c.date>d.d);
+    if(later){toast('Rouvrez d’abord les journées plus récentes.');return}
+    if(confirm('Rouvrir la journée du '+fdate(d.d)+' ?')){S.clot=S.clot.filter(c=>c.date!==d.d);save();render()}
+  },
+  jprev(){UI.jour=addDays(UI.jour,-1);render()},
+  jnext(){if(UI.jour<today()){UI.jour=addDays(UI.jour,1);render()}},
+  jtoday(){UI.jour=today();render()},
+  print(){if(prepPrint())window.print()},
+  del(d){
+    const k=d.k,rec=S[k].find(x=>x.id===d.id);if(!rec)return;
+    if(k!=='jauges'&&k!=='recep'){const e=lockErr(rec.date);if(e){toast(e);return}}
+    if(!confirm('Supprimer cet enregistrement ?'))return;
+    const e=commit(()=>{S[k]=S[k].filter(x=>x.id!==d.id)});
+    if(e)toast(e);else{render();toast('Supprimé.')}
+  }
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f){if(t.dataset.act!=='mbg')e.preventDefault();f(t.dataset,t,e)}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='jour'){if(t.value&&t.value<=today()){UI.jour=t.value;render()}}
+  else if(t.id==='dtype'){location.hash='#/documents/'+t.value}
+  else if(t.dataset&&t.dataset.dp){UI.doc[t.dataset.dp]=t.value;render()}
+});
+window.addEventListener('hashchange',()=>{closeForm();render();window.scrollTo(0,0)});
+window.addEventListener('afterprint',()=>{$('#printRoot').innerHTML=''});
+function recovery(){
+  $('#view').innerHTML='<div class="card"><h2>Données illisibles</h2><p>Les données enregistrées dans ce navigateur sont incohérentes ou corrompues. Vous pouvez repartir du jeu de démonstration.</p><button class="btn primary" data-act="rec" type="button">Réinitialiser les données de démo</button></div>';
+  ACT.rec=()=>resetAll();
+}
+function init(){
+  const r=load();
+  if(r==='bad'){recovery();return}
+  if(r&&!r.tva)r.tva={GO:0,SP:0,PL:0};
+  if(r){S=r}else{S=mkSeed();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true}}
+  if(!S.dirty&&S.seedDate!==today()){S=mkSeed();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true}}
+  render();
+}
+init();
+</script>
+</body>
+</html>
